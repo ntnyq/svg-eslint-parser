@@ -1,7 +1,7 @@
 {
   "name": "svg-eslint-parser",
   "type": "module",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "packageManager": "pnpm@12.25.1",
   "description": "An SVG parser that produces output compatible with ESLint.",
   "keywords": [
