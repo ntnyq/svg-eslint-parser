@@ -26,11 +26,11 @@ const [isExpanded, setIsExpanded] = useToggle(props.level === 'ast')
     }"
     :data-level="level"
     class="ast-node"
-    role="list"
   >
     <template v-if="field">
       <PropertyName
         @click="setIsExpanded(!isExpanded)"
+        :expanded="isExpanded"
         :value="field"
         class="ast-prop-name"
       />
@@ -39,6 +39,7 @@ const [isExpanded, setIsExpanded] = useToggle(props.level === 'ast')
     <template v-if="typeName">
       <PropertyName
         @click="setIsExpanded(!isExpanded)"
+        :expanded="isExpanded"
         :value="typeName"
         class="ast-token-name"
       />

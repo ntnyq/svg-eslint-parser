@@ -54,6 +54,8 @@ const dispatchToken = createTokenDispatcher(
           attribute.loc = cloneLocation(token.loc)
         }
 
+        updateNodeEnd(attribute, token)
+
         return consume(state)
       },
     },

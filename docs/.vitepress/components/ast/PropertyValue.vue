@@ -83,11 +83,6 @@ const model = computed<ValueModel>(() => {
     value: isIterable(props.value) ? 'Iterable' : getObjectTag(props.value),
   }
 })
-
-function handleClick(evt: MouseEvent) {
-  evt.preventDefault()
-  setIsExpanded(!isExpanded.value)
-}
 </script>
 
 <template>
@@ -100,8 +95,8 @@ function handleClick(evt: MouseEvent) {
       {{ isExpanded ? model.value : `${model.shortValue}...` }}
     </span>
     <PropertyLink
-      @click="handleClick"
-      href="#read-more"
+      @click="setIsExpanded(!isExpanded)"
+      :expanded="isExpanded"
       class="ast-prop-ellipsis"
     >
       {{ isExpanded ? '(read less)' : '(read more)' }}

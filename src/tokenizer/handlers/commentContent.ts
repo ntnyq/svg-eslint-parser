@@ -1,5 +1,6 @@
 import { COMMENT_END } from '../../syntax/constants'
 import { calculateTokenPosition } from '../calculateTokenPosition'
+import { Chars } from '../chars'
 import { SPECIAL_CHAR } from '../specialChar'
 import { TokenizerContextTypes } from '../tokenizerContextTypes'
 import { TokenTypes } from '../tokenTypes'
@@ -43,6 +44,16 @@ function parseCommentClose(state: TokenizerState) {
  */
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   const value = chars.value()
+
+  if (value === '---') {
+    const end = state.sourceCode.index() + 1
+
+    state.accumulatedContent.concat(new Chars('-', [end - 3, end - 2]))
+    state.decisionBuffer.clear()
+    state.decisionBuffer.concat(new Chars('--', [end - 2, end]))
+
+    return state.sourceCode.next()
+  }
 
   if (value === SPECIAL_CHAR.hyphen || value === '--') {
     return state.sourceCode.next()

@@ -1,14 +1,15 @@
 <script lang="ts" setup>
+import { EditorView } from '@codemirror/view'
 import { useData } from 'vitepress/client'
 import { computed, shallowRef, watch } from 'vue'
 import { Codemirror } from 'vue-codemirror'
 import { languages } from './language'
 import { githubDark, githubLight } from './theme'
 import type { Extension } from '@codemirror/state'
-import type { EditorView } from '@codemirror/view'
 import type { SupportedLanguage } from './language'
 
 interface Props {
+  label?: string
   language?: SupportedLanguage
   extensions?: Extension[]
   placeholder?: string
@@ -65,6 +66,12 @@ const resolvedExtensions = computed(() => {
   ]
   const matchedLanguage = languages.find(lang => lang.id === props.language)
 
+  if (props.label) {
+    extensions.push(
+      EditorView.contentAttributes.of({ 'aria-label': props.label }),
+    )
+  }
+
   // Language extension
   if (props.language && matchedLanguage) {
     extensions.push(matchedLanguage.extension())
@@ -82,7 +89,6 @@ const resolvedExtensions = computed(() => {
       :extensions="resolvedExtensions"
       :tab-size
       :placeholder
-      :autofocus="!disabled"
       :disabled
       :indent-with-tab
     />

@@ -95,6 +95,110 @@ describe('XML well-formedness validation', () => {
     )
   })
 
+  it.each([
+    ['&', '&'],
+    ['Test & Demo', '&'],
+    ['AT&T', '&T'],
+    ['&amp', '&amp'],
+    ['&1;', '&1;'],
+    ['&#;', '&#;'],
+    ['&#x;', '&#x;'],
+    ['&#X41;', '&#X41;'],
+    ['&#0;', '&#0;'],
+    ['&#xD800;', '&#xD800;'],
+    ['&#1114112;', '&#1114112;'],
+  ])(
+    'rejects a malformed reference while retaining it in recovery: %j',
+    (value, reference) => {
+      const source = `<svg a="${value}">${value}</svg>`
+      const index = source.indexOf(reference)
+
+      expect(() => parseForESLint(source)).toThrow(
+        expect.objectContaining({
+          name: ParseError.name,
+          code: ParseErrorType.InvalidAttribute,
+          index,
+          column: index + 1,
+        }),
+      )
+      const { ast, services } = parseForESLint(source, { errorRecovery: true })
+
+      expect(services.errors.map(error => error.type)).toEqual([
+        ParseErrorType.InvalidAttribute,
+        ParseErrorType.InvalidCharacter,
+      ])
+      expect(
+        services.errors.map(error => source.slice(...error.range)),
+      ).toEqual([reference, reference])
+      expect(ast.document.children[0]).toMatchObject({
+        attributes: [{ value: { value } }],
+        children: [{ value }],
+      })
+    },
+  )
+
+  it('reports every malformed reference in multiline tokens in source order', () => {
+    const attribute = 'intro\r\n😀 &bad&#0; &amp;'
+    const text = '\r\n😀 & &amp; &#xD800;'
+    const source = `<svg a="${attribute}">${text}</svg>`
+    const { ast, services } = parseForESLint(source, { errorRecovery: true })
+
+    expect(
+      services.errors.map(({ type, range, loc }) => ({
+        type,
+        reference: source.slice(...range),
+        loc,
+      })),
+    ).toEqual([
+      {
+        type: ParseErrorType.InvalidAttribute,
+        reference: '&bad',
+        loc: { start: { line: 2, column: 3 }, end: { line: 2, column: 7 } },
+      },
+      {
+        type: ParseErrorType.InvalidAttribute,
+        reference: '&#0;',
+        loc: { start: { line: 2, column: 7 }, end: { line: 2, column: 11 } },
+      },
+      {
+        type: ParseErrorType.InvalidCharacter,
+        reference: '&',
+        loc: { start: { line: 3, column: 3 }, end: { line: 3, column: 4 } },
+      },
+      {
+        type: ParseErrorType.InvalidCharacter,
+        reference: '&#xD800;',
+        loc: { start: { line: 3, column: 11 }, end: { line: 3, column: 19 } },
+      },
+    ])
+    expect(ast.document.children[0]).toMatchObject({
+      attributes: [{ value: { value: attribute } }],
+      children: [{ value: text }],
+    })
+  })
+
+  it('preserves references and leaves opaque XML constructs untouched', () => {
+    const value = '&amp; &#65; &#x1F600; &named;'
+    const source = `<svg a="${value}">${value}<![CDATA[&]]><!-- & --><?p &?></svg>`
+    const { ast, services } = parseForESLint(source)
+
+    expect(services.errors).toEqual([])
+    expect(ast.document.children[0]).toMatchObject({
+      attributes: [{ value: { value } }],
+      children: [{ value }, { value: '&' }, { value: ' & ' }, { value: '&' }],
+    })
+  })
+
+  it('checks XML 1.1 restricted characters according to their context', () => {
+    const declaration = '<?xml version="1.1"?>'
+
+    expect(parseErrors(`${declaration}<svg>&#1; &#x7F;</svg>`)).toEqual([])
+    expect(() => parseForESLint('<svg>&#1;</svg>')).toThrow(ParseError)
+    expect(() => parseForESLint(`${declaration}<svg>\u{7F}</svg>`)).toThrow(
+      ParseError,
+    )
+  })
+
   it('validates XML declaration placement and attributes', () => {
     const misplaced = parseErrors(' \n<?xml version="1.0"?>\n<svg />')
     const malformed = parseErrors(

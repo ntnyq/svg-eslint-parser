@@ -1,9 +1,4 @@
 import { ParseErrorType } from '../diagnostics/types'
-import {
-  CDATA_START,
-  COMMENT_START,
-  XML_DECLARATION_START,
-} from '../syntax/constants'
 import { TokenizerContextTypes } from './tokenizerContextTypes'
 import { TokenTypes } from './tokenTypes'
 import type { Range } from '../source/types'
@@ -19,13 +14,6 @@ function getTrailingRange(state: TokenizerState, value: string): Range {
     state.sourceCode.source.length - value.length,
     state.sourceCode.source.length,
   ]
-}
-
-function getConstructRange(state: TokenizerState, marker?: string): Range {
-  const { source } = state.sourceCode
-  const start = marker ? source.lastIndexOf(marker) : source.lastIndexOf('<')
-
-  return [Math.max(0, start), source.length]
 }
 
 function pushTrailingToken(
@@ -66,13 +54,13 @@ function reportError(
 function reportUnexpectedConstructEnd(
   state: TokenizerState,
   message: string,
-  marker?: string,
+  range: Range,
 ) {
   reportError(
     state,
     ParseErrorType.UnexpectedToken,
     message,
-    getConstructRange(state, marker),
+    range,
     'The parser kept the incomplete construct in the AST when possible.',
   )
 }
@@ -106,9 +94,14 @@ function finalizeAttributeValue(
  * Flush a tokenizer context that reached the end of source unexpectedly.
  *
  * @param state - Tokenizer state to receive trailing tokens and EOF diagnostics.
+ * @param constructStart - Offset where the current markup construct began.
  */
-export function finalizeTokenizer(state: TokenizerState) {
+export function finalizeTokenizer(
+  state: TokenizerState,
+  constructStart: number,
+) {
   const value = getPendingValue(state)
+  const constructRange: Range = [constructStart, state.sourceCode.source.length]
 
   switch (state.currentContext) {
     case TokenizerContextTypes.Data:
@@ -116,19 +109,31 @@ export function finalizeTokenizer(state: TokenizerState) {
 
     case TokenizerContextTypes.OpenTagStart:
       pushTrailingToken(state, TokenTypes.OpenTagStart, value)
-      reportUnexpectedConstructEnd(state, 'Unterminated opening tag.')
+      reportUnexpectedConstructEnd(
+        state,
+        'Unterminated opening tag.',
+        constructRange,
+      )
 
       return
 
     case TokenizerContextTypes.OpenTagEnd:
       pushTrailingToken(state, TokenTypes.OpenTagEnd, value)
-      reportUnexpectedConstructEnd(state, 'Unterminated opening tag.')
+      reportUnexpectedConstructEnd(
+        state,
+        'Unterminated opening tag.',
+        constructRange,
+      )
 
       return
 
     case TokenizerContextTypes.CloseTag:
       pushTrailingToken(state, TokenTypes.Text, value)
-      reportUnexpectedConstructEnd(state, 'Unterminated closing tag.')
+      reportUnexpectedConstructEnd(
+        state,
+        'Unterminated closing tag.',
+        constructRange,
+      )
 
       return
 
@@ -138,20 +143,28 @@ export function finalizeTokenizer(state: TokenizerState) {
         state,
         ParseErrorType.InvalidProcessingInstruction,
         'Unterminated processing instruction.',
-        getConstructRange(state, '<?'),
+        constructRange,
         'The parser kept the partial processing instruction in the AST.',
       )
 
       return
 
     case TokenizerContextTypes.Attributes:
-      reportUnexpectedConstructEnd(state, 'Unterminated opening tag.')
+      reportUnexpectedConstructEnd(
+        state,
+        'Unterminated opening tag.',
+        constructRange,
+      )
 
       return
 
     case TokenizerContextTypes.AttributeKey:
       pushTrailingToken(state, TokenTypes.AttributeKey, value)
-      reportUnexpectedConstructEnd(state, 'Unterminated opening tag.')
+      reportUnexpectedConstructEnd(
+        state,
+        'Unterminated opening tag.',
+        constructRange,
+      )
 
       return
 
@@ -168,7 +181,11 @@ export function finalizeTokenizer(state: TokenizerState) {
 
     case TokenizerContextTypes.AttributeValueBare:
       pushTrailingToken(state, TokenTypes.AttributeValue, value)
-      reportUnexpectedConstructEnd(state, 'Unterminated opening tag.')
+      reportUnexpectedConstructEnd(
+        state,
+        'Unterminated opening tag.',
+        constructRange,
+      )
 
       return
 
@@ -183,7 +200,7 @@ export function finalizeTokenizer(state: TokenizerState) {
         state,
         ParseErrorType.MalformedComment,
         'Unterminated comment.',
-        getConstructRange(state, COMMENT_START),
+        constructRange,
         'The parser kept the comment content without a closing delimiter.',
       )
 
@@ -195,7 +212,7 @@ export function finalizeTokenizer(state: TokenizerState) {
         state,
         ParseErrorType.MalformedCDATA,
         'Unterminated CDATA section.',
-        getConstructRange(state, CDATA_START),
+        constructRange,
         'The parser kept the CDATA content without a closing delimiter.',
       )
 
@@ -203,38 +220,29 @@ export function finalizeTokenizer(state: TokenizerState) {
 
     case TokenizerContextTypes.XMLDeclarationAttributeKey:
       pushTrailingToken(state, TokenTypes.XMLDeclarationAttributeKey, value)
-      reportError(
-        state,
-        ParseErrorType.InvalidXMLDeclaration,
-        'Unterminated XML declaration.',
-        getConstructRange(state, XML_DECLARATION_START),
-        'The parser kept the partial declaration in the AST.',
-      )
+      break
 
-      return
+    case TokenizerContextTypes.XMLDeclarationAttributeValue:
+      pushTrailingToken(state, TokenTypes.XMLDeclarationAttributeValue, value)
+      break
+
+    case TokenizerContextTypes.XMLDeclarationAttributes:
+    case TokenizerContextTypes.XMLDeclarationOpen:
+    case TokenizerContextTypes.XMLDeclarationClose:
+      break
 
     case TokenizerContextTypes.XMLDeclarationAttributeValueWrapped:
       finalizeAttributeValue(state, TokenTypes.XMLDeclarationAttributeValue)
 
       return
 
-    case TokenizerContextTypes.XMLDeclarationAttributes:
-    case TokenizerContextTypes.XMLDeclarationAttributeValue:
-    case TokenizerContextTypes.XMLDeclarationClose:
-    case TokenizerContextTypes.XMLDeclarationOpen:
-      reportError(
-        state,
-        ParseErrorType.InvalidXMLDeclaration,
-        'Unterminated XML declaration.',
-        getConstructRange(state, XML_DECLARATION_START),
-        'The parser kept the partial declaration in the AST.',
-      )
-
-      return
-
     case TokenizerContextTypes.DoctypeAttributeBare:
       pushTrailingToken(state, TokenTypes.DoctypeAttributeValue, value)
-      reportUnexpectedConstructEnd(state, 'Unterminated doctype declaration.')
+      reportUnexpectedConstructEnd(
+        state,
+        'Unterminated doctype declaration.',
+        constructRange,
+      )
 
       return
 
@@ -265,13 +273,21 @@ export function finalizeTokenizer(state: TokenizerState) {
 
     case TokenizerContextTypes.DoctypeOpen:
       pushTrailingToken(state, TokenTypes.DoctypeOpen, value)
-      reportUnexpectedConstructEnd(state, 'Unterminated doctype declaration.')
+      reportUnexpectedConstructEnd(
+        state,
+        'Unterminated doctype declaration.',
+        constructRange,
+      )
 
       return
 
     case TokenizerContextTypes.DoctypeAttributes:
     case TokenizerContextTypes.DoctypeClose:
-      reportUnexpectedConstructEnd(state, 'Unterminated doctype declaration.')
+      reportUnexpectedConstructEnd(
+        state,
+        'Unterminated doctype declaration.',
+        constructRange,
+      )
 
       return
 
@@ -280,7 +296,17 @@ export function finalizeTokenizer(state: TokenizerState) {
       reportUnexpectedConstructEnd(
         state,
         'Unterminated comment.',
-        COMMENT_START,
+        constructRange,
       )
+
+      return
   }
+
+  reportError(
+    state,
+    ParseErrorType.InvalidXMLDeclaration,
+    'Unterminated XML declaration.',
+    constructRange,
+    'The parser kept the partial declaration in the AST.',
+  )
 }

@@ -10,6 +10,7 @@ import {
   getParentContext,
   reprocess,
 } from '../transitions'
+import { updateNodeEnd } from '../updateNodeEnd'
 
 const OPEN_TAG_END_TOKENS = new Set([TokenTypes.OpenTagEnd])
 
@@ -41,12 +42,14 @@ const dispatchToken = createTokenDispatcher(
     },
     {
       tokenType: TokenTypes.AttributeAssignment,
-      handler(_, state) {
+      handler(token, state) {
         const attribute = getLastAttribute(state)
 
         if (attribute.value !== undefined) {
           return reprocess(state, getParentContext(state))
         }
+
+        updateNodeEnd(attribute, token)
 
         return consume(
           state,

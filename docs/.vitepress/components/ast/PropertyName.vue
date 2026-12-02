@@ -1,31 +1,19 @@
 <script lang="ts" setup>
-const props = defineProps<{
+defineProps<{
   className?: string
+  expanded: boolean
   value?: string
-  onClick?: () => void
 }>()
-
-function handleClick(evt: MouseEvent) {
-  evt.preventDefault()
-  props.onClick?.()
-}
-
-function handleKeyDown(evt: KeyboardEvent) {
-  if (evt.code !== 'Space') {
-    return
-  }
-
-  evt.preventDefault?.()
-  props.onClick?.()
-}
+const emit = defineEmits<{
+  click: [event: MouseEvent]
+}>()
 </script>
 
 <template>
   <PropertyLink
-    @keydown="handleKeyDown"
-    @click="handleClick"
+    @click="emit('click', $event)"
     :class="[className]"
-    :tabindex="onClick && 0"
+    :expanded
     class="property-name"
   >
     {{ value }}

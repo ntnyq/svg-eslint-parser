@@ -1,4 +1,5 @@
 import { PROCESSING_INSTRUCTION_END } from './constants'
+import { trimXMLWhitespace } from './xmlWhitespace'
 
 /**
  * Extract the target and data from a processing instruction token.
@@ -25,6 +26,6 @@ export function parseProcessingInstruction(source: string): {
 
   return {
     target: body.slice(0, whitespaceIndex),
-    value: body.slice(whitespaceIndex).replace(/^[\t\n\r ]+|[\t\n\r ]+$/gu, ''),
+    value: trimXMLWhitespace(body.slice(whitespaceIndex)),
   }
 }

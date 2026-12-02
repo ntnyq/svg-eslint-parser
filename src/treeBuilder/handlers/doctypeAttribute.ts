@@ -69,6 +69,8 @@ const dispatchToken = createTokenDispatcher(
           attribute.range = cloneRange(token.range)
         }
 
+        updateNodeEnd(attribute, token)
+
         return consume(state)
       },
     },

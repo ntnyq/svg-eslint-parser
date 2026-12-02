@@ -9,6 +9,7 @@ import {
   reprocess,
 } from '../transitions'
 import { updateNodeEnd } from '../updateNodeEnd'
+import { updateOpenTagCount } from '../updateOpenTagCount'
 
 const ATTRIBUTE_START_TOKENS = new Set([
   TokenTypes.AttributeKey,
@@ -67,6 +68,7 @@ const dispatchToken = createTokenDispatcher(
         }
 
         state.currentContext.node.selfClosing = false
+        updateOpenTagCount(state, tagName, 1)
 
         return consume(
           state,
@@ -86,6 +88,7 @@ const dispatchToken = createTokenDispatcher(
           type: TokenTypes.CloseTag,
         }
         updateNodeEnd(state.currentContext.node, token)
+        updateOpenTagCount(state, state.currentContext.node.name, -1)
 
         return consume(state, getParentContext(state))
       },

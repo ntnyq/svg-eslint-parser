@@ -118,6 +118,10 @@ export interface ConstructTreeState<
    */
   readonly errorHandler: ErrorContext
   /**
+   * Number of open tags for each name in the current construction stack.
+   */
+  readonly openTagCounts: Map<string, number>
+  /**
    * Document node shared by all construction frames.
    */
   readonly rootNode: ContextualDocumentNode

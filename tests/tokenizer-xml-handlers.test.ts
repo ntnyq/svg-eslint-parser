@@ -135,6 +135,14 @@ describe('tokenizer xml declaration handlers', () => {
     })
 
     parseXMLDeclarationAttributeValue({ value: () => 'u' } as any, bare.state)
+    expect(bare.emittedTokens).toHaveLength(0)
+    expect(bare.state.accumulatedContent.value()).toBe('u')
+    expect(bare.state.currentContext).toBe(
+      TokenizerContextTypes.XMLDeclarationAttributeValue,
+    )
+
+    bare.state.decisionBuffer = createBuffer(' ')
+    parseXMLDeclarationAttributeValue(bare.state.decisionBuffer, bare.state)
     expect(bare.emittedTokens[0]?.type).toBe(
       TokenTypes.XMLDeclarationAttributeValue,
     )

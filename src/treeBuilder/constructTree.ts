@@ -24,6 +24,7 @@ import {
 } from './handlers'
 import { processTokens } from './processTokens'
 import { createContext } from './transitions'
+import { updateNodeEnd } from './updateNodeEnd'
 import type { Range, SourceLocation } from '../source/types'
 import type { AnyToken } from '../tokenizer/token'
 import type {
@@ -64,16 +65,20 @@ const contextHandlers: ConstructTreeHandlers = {
     xmlDeclarationAttributeValue,
 }
 
-function reportUnclosedNodes(state: ConstructTreeState) {
+function finishOpenNodes(state: ConstructTreeState) {
   let context: ConstructTreeContext | undefined = state.currentContext
 
   while (context) {
-    if (context.type === ConstructTreeContextTypes.Tag) {
+    if (
+      context.type === ConstructTreeContextTypes.Doctype ||
+      context.type === ConstructTreeContextTypes.XMLDeclaration
+    ) {
+      updateNodeEnd(context.node, state.rootNode)
+    } else if (context.type === ConstructTreeContextTypes.Tag) {
       const node = context.node
 
       if (!node.selfClosing && !node.close) {
-        node.range[1] = state.rootNode.range[1]
-        node.loc.end = { ...state.rootNode.loc.end }
+        updateNodeEnd(node, state.rootNode)
         state.errorHandler.addError({
           type: ParseErrorType.UnclosedTag,
           message: `Unclosed tag "${node.name ?? 'unknown'}".`,
@@ -118,12 +123,13 @@ export function constructTree(tokens: AnyToken[], source: string) {
       rootNode,
     ),
     errorHandler: new ErrorHandler(),
+    openTagCounts: new Map(),
     rootNode,
   }
 
   const finalState = processTokens(tokens, state, contextHandlers)
 
-  reportUnclosedNodes(finalState)
+  finishOpenNodes(finalState)
 
   return {
     state: finalState,

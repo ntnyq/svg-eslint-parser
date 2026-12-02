@@ -4,6 +4,7 @@ import { ParseErrorType } from '../diagnostics/types'
 import { cloneLocation } from '../source/cloneLocation'
 import { cloneRange } from '../source/cloneRange'
 import { RE_XML_NAME } from '../syntax/constants'
+import { isWhitespace, trimXMLWhitespace } from '../syntax/xmlWhitespace'
 import { TokenTypes } from '../tokenizer/tokenTypes'
 import type {
   AttributeNode,
@@ -16,11 +17,17 @@ import type {
   XMLDeclarationNode,
 } from '../ast/types'
 import type { ParseDiagnostic } from '../diagnostics/types'
-import type { Locations } from '../source/types'
+import type { Locations, Range } from '../source/types'
+import type { SourceCode } from '../tokenizer/sourceCode'
 import type { AnyToken } from '../tokenizer/token'
 
 const ENCODING_NAME_PATTERN = /^[A-Za-z][\w.-]*$/u
 const PUBLIC_ID_PATTERN = /^[\r\n \w'()+,./:=?;!*#@$%-]*$/u
+const INVALID_XML_CHARACTER =
+  /[^\t\n\r\u{20}-\u{D7FF}\u{E000}-\u{FFFD}\u{10000}-\u{10FFFF}]/u
+const XML_11_RESTRICTED_LITERAL = /[\u{7F}-\u{84}\u{86}-\u{9F}]/u
+const REFERENCE_PATTERN = /&([^&;<\t\n\r ]*);?/gu
+const NUMERIC_REFERENCE_PATTERN = /^#(?<decimal>\d+)$|^#x(?<hex>[\dA-Fa-f]+)$/u
 const XML_DECLARATION_ATTRIBUTE_ORDER = new Map([
   ['version', 0],
   ['encoding', 1],
@@ -306,6 +313,7 @@ function validateXMLDeclaration(
 function validateDeclarationTokens(
   tokens: AnyToken[],
   root: ElementNode | undefined,
+  startOffset: number,
   errors: ParseDiagnostic[],
 ) {
   const xmlDeclarations = tokens.filter(
@@ -313,7 +321,7 @@ function validateDeclarationTokens(
   )
 
   for (const [index, token] of xmlDeclarations.entries()) {
-    if (token.range[0] !== 0) {
+    if (token.range[0] !== startOffset) {
       addError(
         errors,
         ParseErrorType.InvalidXMLDeclaration,
@@ -505,12 +513,68 @@ function validateTree(document: DocumentNode, errors: ParseDiagnostic[]) {
   }
 }
 
-function validateTokenSyntax(tokens: AnyToken[], errors: ParseDiagnostic[]) {
+function isValidReference(body: string, xml11: boolean): boolean {
+  if (isValidXMLName(body)) {
+    return true
+  }
+
+  const parts = NUMERIC_REFERENCE_PATTERN.exec(body)?.groups
+
+  if (!parts) {
+    return false
+  }
+
+  const codePoint = parts.hex
+    ? Number.parseInt(parts.hex, 16)
+    : Number(parts.decimal)
+
+  if (codePoint === 0 || codePoint > 0x10_ffff) {
+    return false
+  }
+
+  if (xml11 && codePoint < 0x20) {
+    return true
+  }
+
+  return !INVALID_XML_CHARACTER.test(String.fromCodePoint(codePoint))
+}
+
+function validateReferences(
+  token: AnyToken,
+  xml11: boolean,
+  sourceCode: SourceCode,
+  errors: ParseDiagnostic[],
+) {
+  for (const match of token.value.matchAll(REFERENCE_PATTERN)) {
+    const [raw, body] = match
+
+    if (!raw.endsWith(';') || !isValidReference(body, xml11)) {
+      const start = token.range[0] + match.index
+      const range: Range = [start, start + raw.length]
+
+      addError(
+        errors,
+        token.type === TokenTypes.AttributeValue
+          ? ParseErrorType.InvalidAttribute
+          : ParseErrorType.InvalidCharacter,
+        'Malformed XML entity or character reference.',
+        { range, loc: sourceCode.getLocationOf(range) },
+        'The parser kept the original source content.',
+      )
+    }
+  }
+}
+
+function validateTokenSyntax(
+  tokens: AnyToken[],
+  xml11: boolean,
+  sourceCode: SourceCode,
+  errors: ParseDiagnostic[],
+) {
   for (const [index, token] of tokens.entries()) {
     if (
-      /[^\t\n\r\u{20}-\u{D7FF}\u{E000}-\u{FFFD}\u{10000}-\u{10FFFF}]/u.test(
-        token.value,
-      )
+      INVALID_XML_CHARACTER.test(token.value) ||
+      (xml11 && XML_11_RESTRICTED_LITERAL.test(token.value))
     ) {
       addError(
         errors,
@@ -519,6 +583,14 @@ function validateTokenSyntax(tokens: AnyToken[], errors: ParseDiagnostic[]) {
         token,
         'The parser kept the original source content.',
       )
+    }
+
+    if (
+      (token.type === TokenTypes.Text ||
+        token.type === TokenTypes.AttributeValue) &&
+      token.value.includes('&')
+    ) {
+      validateReferences(token, xml11, sourceCode, errors)
     }
 
     const previous = tokens[index - 1]
@@ -568,7 +640,8 @@ function validateTokenSyntax(tokens: AnyToken[], errors: ParseDiagnostic[]) {
 
     if (
       token.type === TokenTypes.CloseTag &&
-      !isValidXMLName(token.value.slice(2, -1).replace(/[\t\n\r ]+$/u, ''))
+      (isWhitespace(token.value[2]) ||
+        !isValidXMLName(trimXMLWhitespace(token.value.slice(2, -1))))
     ) {
       addError(
         errors,
@@ -596,13 +669,22 @@ function validateTokenSyntax(tokens: AnyToken[], errors: ParseDiagnostic[]) {
  *
  * @param document - Document AST produced by the tree builder.
  * @param tokens - Original tokenizer output, including declaration delimiters.
+ * @param sourceCode - Original source text and its location index.
  * @returns Well-formedness diagnostics in source order.
  */
 export function validateDocument(
   document: DocumentNode,
   tokens: AnyToken[],
+  sourceCode: SourceCode,
 ): ParseDiagnostic[] {
   const errors: ParseDiagnostic[] = []
+  const startOffset = sourceCode.source.startsWith('\u{FEFF}') ? 1 : 0
+  const declaration = document.children[0]
+  const xml11 =
+    declaration?.type === NodeTypes.XMLDeclaration &&
+    declaration.range[0] === startOffset &&
+    declaration.attributes[0]?.key?.value === 'version' &&
+    declaration.attributes[0]?.value?.value === '1.1'
   const roots = document.children.filter(
     node => node.type === NodeTypes.Element,
   )
@@ -650,7 +732,7 @@ export function validateDocument(
     }
   }
 
-  validateDeclarationTokens(tokens, root, errors)
+  validateDeclarationTokens(tokens, root, startOffset, errors)
 
   for (const node of document.children) {
     if (node.type === NodeTypes.Doctype) {
@@ -659,7 +741,7 @@ export function validateDocument(
   }
 
   validateTree(document, errors)
-  validateTokenSyntax(tokens, errors)
+  validateTokenSyntax(tokens, xml11, sourceCode, errors)
 
   return sortDiagnostics(errors)
 }

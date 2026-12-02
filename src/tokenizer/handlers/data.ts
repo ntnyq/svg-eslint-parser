@@ -4,8 +4,9 @@ import {
   RE_OPEN_TAG_START,
   XML_DECLARATION_START,
 } from '../../syntax/constants'
+import { isWhitespace } from '../../syntax/xmlWhitespace'
 import { calculateTokenPosition } from '../calculateTokenPosition'
-import { isWhitespace } from '../isWhitespace'
+import { Chars } from '../chars'
 import { SPECIAL_CHAR } from '../specialChar'
 import { TokenizerContextTypes } from '../tokenizerContextTypes'
 import { TokenTypes } from '../tokenTypes'
@@ -173,6 +174,15 @@ function parseProcessingInstructionOpen(state: TokenizerState) {
 
   state.accumulatedContent.replace(state.decisionBuffer)
   state.decisionBuffer.clear()
+
+  if (state.accumulatedContent.value() === '<??') {
+    const index = state.sourceCode.index()
+
+    state.accumulatedContent.clear()
+    state.accumulatedContent.concat(new Chars('<?', [index - 2, index]))
+    state.decisionBuffer.concat(state.sourceCode.current())
+  }
+
   state.currentContext = TokenizerContextTypes.ProcessingInstruction
   state.sourceCode.next()
 }
@@ -244,6 +254,19 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
     return parseDoctypeOpen(state)
   }
 
+  if (value.endsWith('<')) {
+    const index = state.sourceCode.index()
+
+    state.accumulatedContent.concat(
+      new Chars(value.slice(0, -1), [index - value.length + 1, index]),
+    )
+    state.decisionBuffer.clear()
+    state.decisionBuffer.concat(state.sourceCode.current())
+    state.sourceCode.next()
+
+    return
+  }
+
   state.accumulatedContent.concatBuffer(state.decisionBuffer)
   state.decisionBuffer.clear()
   state.sourceCode.next()
@@ -259,13 +282,14 @@ export function handleContentEnd(state: TokenizerState) {
     state.accumulatedContent.value() + state.decisionBuffer.value()
 
   if (textContent.length !== 0) {
-    const position = calculateTokenPosition(state, { keepBuffer: false })
+    const end = state.sourceCode.source.length
+    const range: Range = [end - textContent.length, end]
 
     state.tokens.push({
       type: TokenTypes.Text,
       value: textContent,
-      range: position.range,
-      loc: position.loc,
+      range,
+      loc: state.sourceCode.getLocationOf(range),
     })
   }
 }

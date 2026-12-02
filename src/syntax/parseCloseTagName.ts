@@ -1,4 +1,5 @@
 import { RE_CLOSE_TAG_NAME } from './constants'
+import { trimXMLWhitespace } from './xmlWhitespace'
 
 /**
  * Parse the tag name from a closing tag token content
@@ -23,5 +24,5 @@ export function parseCloseTagName(closeTagTokenContent: string): string {
     )
   }
 
-  return tagName.replace(/^[\t\n\r ]+|[\t\n\r ]+$/gu, '')
+  return trimXMLWhitespace(tagName)
 }

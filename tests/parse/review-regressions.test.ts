@@ -9,6 +9,106 @@ import {
 } from '../../src'
 
 describe('XML boundary regressions', () => {
+  it('maintains open-tag counts across repeated names and mismatched closers', () => {
+    const source = '<svg><g><g><path/></g><g><rect></svg></g><svg/>'
+    const { ast, services } = parseForESLint(source, { errorRecovery: true })
+    const [firstRoot, secondRoot] = ast.document.children
+
+    expect(firstRoot.range).toEqual([0, source.indexOf('</svg>') + 6])
+    expect(secondRoot.range).toEqual([
+      source.lastIndexOf('<svg/>'),
+      source.length,
+    ])
+    expect(
+      services.errors.filter(
+        error => error.type === ParseErrorType.UnclosedTag,
+      ),
+    ).toHaveLength(3)
+    expect(
+      services.errors.filter(
+        error => error.type === ParseErrorType.MismatchedTag,
+      ),
+    ).toHaveLength(2)
+  })
+  it.each(['<svg/>', '<?xml version="1.0"?><svg/>'])(
+    'accepts a leading BOM and keeps original offsets: %j',
+    xml => {
+      const source = `\u{FEFF}${xml}`
+      const { ast, services } = parseForESLint(source)
+
+      expect(services.errors).toEqual([])
+      expect(ast.range).toEqual([0, source.length])
+      expect(ast.document.children[0].range[0]).toBe(1)
+      expect(ast.tokens[0].loc.start).toEqual({ line: 1, column: 1 })
+      expect(source.slice(...ast.tokens[0].range)).toBe(ast.tokens[0].value)
+      expect(() => parseForESLint(` ${source}`)).toThrow(ParseError)
+    },
+  )
+
+  it.each(['<', '<!', '<!DOC', '<?xml'])(
+    'includes unfinished markup in the trailing text span: %j',
+    suffix => {
+      const source = `<svg>text${suffix}`
+      const { ast } = parseForESLint(source, { errorRecovery: true })
+      const text = findNodesByType(ast, NodeTypes.Text)[0]
+
+      expect(text.range).toEqual([5, source.length])
+      expect(text.value).toBe(source.slice(...text.range))
+      expect(ast.tokens.at(-1)).toMatchObject({
+        range: text.range,
+        loc: text.loc,
+        value: text.value,
+      })
+    },
+  )
+
+  it.each([
+    ['<!-- x <!-- y', ParseErrorType.MalformedComment],
+    ['<![CDATA[x <![CDATA[y', ParseErrorType.MalformedCDATA],
+    ['<?p content <?p', ParseErrorType.InvalidProcessingInstruction],
+  ])('points to the opening delimiter at EOF: %j', (markup, type) => {
+    const source = `<svg>${markup}`
+    const { services } = parseForESLint(source, { errorRecovery: true })
+    const errors = services.errors.filter(error => error.type === type)
+
+    expect(errors.length).toBeGreaterThan(0)
+    expect(errors.every(error => error.range[0] === 5)).toBe(true)
+    expect(errors.every(error => error.range[1] === source.length)).toBe(true)
+  })
+
+  it.each([
+    '<?xml version=1.0?>',
+    '<?xml version=?>',
+    '<?xml version?>',
+    '<??>',
+  ])('recovers the root following malformed prolog markup: %j', prefix => {
+    const { ast, services } = parseForESLint(`${prefix}<svg/>`, {
+      errorRecovery: true,
+    })
+
+    expect(services.errors.length).toBeGreaterThan(0)
+    expect(
+      findNodesByType(ast, NodeTypes.Element).map(node => node.name),
+    ).toEqual(['svg'])
+  })
+
+  it('recovers markup following a stray angle bracket or malformed comment', () => {
+    const { ast, services } = parseForESLint(
+      '<svg><<g/><!--x---><path/></svg>',
+      {
+        errorRecovery: true,
+      },
+    )
+
+    expect(
+      findNodesByType(ast, NodeTypes.Element).map(node => node.name),
+    ).toEqual(['svg', 'g', 'path'])
+    expect(ast.comments[0].value).toBe('x-')
+    expect(services.errors.map(error => error.type)).toEqual([
+      ParseErrorType.InvalidCharacter,
+      ParseErrorType.MalformedComment,
+    ])
+  })
   it.each([
     '<!DOCTYPE svg[]>',
     '<!DOCTYPE svg[<!ELEMENT svg EMPTY>]>',

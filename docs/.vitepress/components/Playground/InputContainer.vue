@@ -1,12 +1,15 @@
 <script lang="ts" setup>
-import { shallowRef } from 'vue'
+import { defineAsyncComponent, shallowRef, useId } from 'vue'
 import { useSharedPlaygroundState } from '../../composables/usePlaygroundState'
 import { InputTab } from '../../constants'
 import type { TabOption } from '../ui/tabOption'
 
-const { activeInputTab, lineCount, sourceSizeBytes } =
+const CodeContainer = defineAsyncComponent(() => import('./CodeContainer.vue'))
+
+const { activeInputTab, lineCount, selectedRange, sourceSizeBytes } =
   useSharedPlaygroundState()
 const wrap = shallowRef(true)
+const panelId = useId()
 const inputTabOptions: TabOption<InputTab>[] = [
   { name: InputTab.Code, title: 'Source' },
   { name: InputTab.Preview, title: 'Preview' },
@@ -20,8 +23,10 @@ const inputTabOptions: TabOption<InputTab>[] = [
   >
     <div class="pg-panel-heading">
       <Tabs
+        @change="selectedRange = undefined"
         v-model="activeInputTab"
         :options="inputTabOptions"
+        :panel-id
         label="Input view"
       />
       <button
@@ -40,7 +45,12 @@ const inputTabOptions: TabOption<InputTab>[] = [
         />
       </button>
     </div>
-    <div class="min-h-0 flex-1">
+    <div
+      :aria-labelledby="`${panelId}-${activeInputTab}`"
+      :id="panelId"
+      class="min-h-0 flex-1"
+      role="tabpanel"
+    >
       <CodeContainer
         v-if="activeInputTab === InputTab.Code"
         :wrap
@@ -49,8 +59,10 @@ const inputTabOptions: TabOption<InputTab>[] = [
     </div>
     <footer class="pg-panel-footer">
       <span
-        >{{ lineCount }} lines <span class="mx-2 text-$vp-c-divider">/</span>
-        {{ sourceSizeBytes.toLocaleString() }} bytes</span
+        >{{ lineCount }} {{ lineCount === 1 ? 'line' : 'lines' }}
+        <span class="mx-2 text-$vp-c-divider">/</span>
+        {{ sourceSizeBytes.toLocaleString() }}
+        {{ sourceSizeBytes === 1 ? 'byte' : 'bytes' }}</span
       >
       <span>UTF-8</span>
     </footer>

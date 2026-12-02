@@ -6,6 +6,9 @@ const { program } = useSharedPlaygroundState()
 
 <template>
   <div class="relative h-full w-full of-auto">
-    <AstViewer :value="program" />
+    <AstViewer
+      :value="program"
+      hide-copy-button
+    />
   </div>
 </template>

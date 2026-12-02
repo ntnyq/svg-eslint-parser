@@ -14,6 +14,7 @@ const extensions = computed(() => (props.wrap ? [EditorView.lineWrapping] : []))
       v-model="code"
       :selection="selectedRange"
       :extensions
+      label="SVG source code"
       language="xml"
     />
   </div>

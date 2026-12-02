@@ -10,6 +10,7 @@ import {
   getParentContext,
   reprocess,
 } from '../transitions'
+import { updateNodeEnd } from '../updateNodeEnd'
 
 const VALUE_END_TOKENS = new Set([TokenTypes.XMLDeclarationClose])
 
@@ -41,12 +42,14 @@ const dispatchToken = createTokenDispatcher(
     },
     {
       tokenType: TokenTypes.XMLDeclarationAttributeAssignment,
-      handler(_, state) {
+      handler(token, state) {
         const attribute = getLastAttribute(state)
 
         if (attribute.value !== undefined) {
           return reprocess(state, getParentContext(state))
         }
+
+        updateNodeEnd(attribute, token)
 
         return consume(
           state,

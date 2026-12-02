@@ -1,7 +1,9 @@
 import { Linter } from 'eslint'
 import { describe, expect, it } from 'vitest'
 import * as parser from '../src'
-import { defineSVGRule, NodeTypes } from '../src'
+import { defineSVGRule, findNodesByType, NodeTypes } from '../src'
+import { tokenize } from '../src/tokenizer'
+import { constructTree } from '../src/treeBuilder'
 import type { SVGParserServices, SVGRuleNodeMap } from '../src'
 
 const observations = {
@@ -144,30 +146,108 @@ describe('ESLint integration', () => {
   })
 
   it.each([
-    [
-      '<svg>\n  <g><path/>\n</svg>',
-      '<g><path/>\n',
-      ['<g', '>', '<path', '/>', '\n'],
-    ],
-    ['<svg>\n  <g><path/>', '<g><path/>', ['<g', '>', '<path', '/>']],
+    {
+      source:
+        '<svg>\r\n  <!-- 注释 -->\r\n  <g>é😀 &amp;<![CDATA[x < y]]></g>\r\n</svg>',
+      expectedText: '<g>é😀 &amp;<![CDATA[x < y]]></g>',
+      expectedTokens: [
+        '<g',
+        '>',
+        'é😀 &amp;',
+        '<![CDATA[',
+        'x < y',
+        ']]>',
+        '</g>',
+      ],
+      expectedComments: ['<!-- 注释 -->'],
+      expectedErrors: [],
+    },
+    {
+      source: '<svg>\r\n  <g><path/>\r\n</svg>',
+      expectedText: '<g><path/>\r\n',
+      expectedTokens: ['<g', '>', '<path', '/>', '\r\n'],
+      expectedComments: [],
+      expectedErrors: ['UnclosedTag', 'MismatchedTag'],
+    },
+    {
+      source: '<svg>\n  <g><path/>',
+      expectedText: '<g><path/>',
+      expectedTokens: ['<g', '>', '<path', '/>'],
+      expectedComments: [],
+      expectedErrors: ['UnclosedTag', 'UnclosedTag'],
+    },
   ])(
-    'exposes complete recovered element spans to rules: %s',
-    (source, expectedText, expectedTokens) => {
+    'preserves source spans through tokenization, tree construction, and ESLint: $source',
+    ({
+      source,
+      expectedText,
+      expectedTokens,
+      expectedComments,
+      expectedErrors,
+    }) => {
+      const { tokens, errors: tokenizerErrors } = tokenize(source)
+
+      expect(tokenizerErrors).toEqual([])
+
+      for (const token of tokens) {
+        expect(source.slice(...token.range)).toBe(token.value)
+      }
+
+      const { ast, errors: treeErrors } = constructTree(tokens, source)
+      const group = findNodesByType(ast, NodeTypes.Element).find(
+        node => node.name === 'g',
+      )
+      const start = source.indexOf('<g>')
+      const errorRecovery = expectedErrors.length > 0
+      const unclosedGroup = treeErrors.find(
+        error => error.type === 'UnclosedTag' && error.range[0] === start,
+      )
+
+      expect.assert(group)
+      expect(group.range).toEqual([start, start + expectedText.length])
+      expect(group.close?.value).toBe(errorRecovery ? undefined : '</g>')
+      expect(treeErrors.map(error => error.type)).toEqual(expectedErrors)
+      expect(unclosedGroup?.range).toEqual(
+        errorRecovery ? group.range : undefined,
+      )
+      expect(unclosedGroup?.loc).toEqual(errorRecovery ? group.loc : undefined)
+
       const elementTexts: string[] = []
       const tokenValues: string[][] = []
-      const inspectRecovery = defineSVGRule({
+      const inspectSource = defineSVGRule({
         meta: { schema: [] },
         create(context) {
+          const { sourceCode } = context
+
           return {
+            Program() {
+              expect(sourceCode.parserServices.errors).toEqual(treeErrors)
+              expect(
+                sourceCode.getAllComments().map(comment => {
+                  expect.assert(comment.range)
+
+                  return sourceCode.text.slice(...comment.range)
+                }),
+              ).toEqual(expectedComments)
+
+              for (const token of tokens) {
+                expect(sourceCode.getLocFromIndex(token.range[0])).toEqual(
+                  token.loc.start,
+                )
+                expect(sourceCode.getLocFromIndex(token.range[1])).toEqual(
+                  token.loc.end,
+                )
+              }
+            },
             Element(node) {
-              expect(context.sourceCode.getLocFromIndex(node.range[1])).toEqual(
+              expect(sourceCode.getLocFromIndex(node.range[1])).toEqual(
                 node.loc.end,
               )
 
               if (node.name === 'g') {
-                elementTexts.push(context.sourceCode.getText(node))
+                elementTexts.push(sourceCode.getText(node))
                 tokenValues.push(
-                  context.sourceCode.getTokens(node).map(token => token.value),
+                  sourceCode.getTokens(node).map(token => token.value),
                 )
               }
             },
@@ -178,16 +258,40 @@ describe('ESLint integration', () => {
         source,
         {
           files: ['**/*.svg'],
-          languageOptions: { parser, parserOptions: { errorRecovery: true } },
-          plugins: { test: { rules: { recovery: inspectRecovery } } },
-          rules: { 'test/recovery': 'error' },
+          languageOptions: {
+            parser,
+            parserOptions: { errorRecovery },
+          },
+          plugins: { test: { rules: { 'inspect-source': inspectSource } } },
+          rules: { 'test/inspect-source': 'error' },
         },
-        'recovered.svg',
+        'source-spans.svg',
       )
 
       expect(messages).toEqual([])
       expect(elementTexts).toEqual([expectedText])
       expect(tokenValues).toEqual([expectedTokens])
+    },
+  )
+
+  it.each([
+    ['<svg a="intro\r\n😀&amp"/>', 3],
+    ['<svg>\r\n  😀&#0;</svg>', 5],
+  ])(
+    'reports an invalid XML reference at its ESLint column: %j',
+    (source, column) => {
+      expect(
+        new Linter().verify(source, config, 'invalid-reference.svg'),
+      ).toEqual([
+        expect.objectContaining({
+          fatal: true,
+          message: expect.stringContaining(
+            'Malformed XML entity or character reference.',
+          ),
+          line: 2,
+          column,
+        }),
+      ])
     },
   )
 
@@ -249,31 +353,34 @@ describe('ESLint integration', () => {
     expect(result.output).toBe(source.replace('UTF-8', 'UTF-16'))
   })
 
-  it('runs a typed SVG rule through Linter', () => {
-    resetObservations()
-    const linter = new Linter({ configType: 'flat' })
-    const source = `<svg xmlns="http://www.w3.org/2000/svg">
+  it.each(['', '\u{FEFF}'])(
+    'runs a typed SVG rule through Linter with prefix %j',
+    prefix => {
+      resetObservations()
+      const linter = new Linter({ configType: 'flat' })
+      const source = `${prefix}<svg xmlns="http://www.w3.org/2000/svg">
   <circle />
 </svg>`
-    const messages = linter.verify(source, config, 'icon.svg')
+      const messages = linter.verify(source, config, 'icon.svg')
 
-    expect(messages).toEqual([
-      expect.objectContaining({
-        ruleId: 'test/require-circle-radius',
-        message: 'Circle elements require an r attribute.',
-        line: 2,
-        column: 3,
-      }),
-    ])
-    expect(observations).toMatchObject({
-      parentName: 'svg',
-      programVisited: true,
-      servicesAreSVG: true,
-      sourceText: '<circle />',
-    })
-    expect(observations.tokenCount).toBeGreaterThan(0)
-    expect(observations.exitedElementNames).toStrictEqual(['circle', 'svg'])
-  })
+      expect(messages).toEqual([
+        expect.objectContaining({
+          ruleId: 'test/require-circle-radius',
+          message: 'Circle elements require an r attribute.',
+          line: 2,
+          column: 3,
+        }),
+      ])
+      expect(observations).toMatchObject({
+        parentName: 'svg',
+        programVisited: true,
+        servicesAreSVG: true,
+        sourceText: '<circle />',
+      })
+      expect(observations.tokenCount).toBeGreaterThan(0)
+      expect(observations.exitedElementNames).toStrictEqual(['circle', 'svg'])
+    },
+  )
 
   it('returns a fatal parsing message for malformed SVG', () => {
     const linter = new Linter({ configType: 'flat' })

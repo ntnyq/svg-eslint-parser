@@ -2,7 +2,7 @@
 import type { HTMLAttributes, VNode } from 'vue'
 
 defineProps<{
-  href?: string
+  expanded?: HTMLAttributes['aria-expanded']
   label?: string
   tabindex?: HTMLAttributes['tabindex']
 }>()
@@ -19,19 +19,19 @@ defineSlots<{
 </script>
 
 <template>
-  <a
+  <button
     @click="emit('click', $event)"
     @keydown="emit('keydown', $event)"
     @mouseenter="emit('mouseenter', $event)"
     @mouseleave="emit('mouseleave', $event)"
-    :href
     :tabindex
     :aria-label="label"
-    role="button"
+    :aria-expanded="expanded"
+    type="button"
     class="cursor-pointer underline-offset-3 hover:(text-$vp-c-brand underline underline-$vp-c-brand)"
   >
     <slot>
       {{ label }}
     </slot>
-  </a>
+  </button>
 </template>

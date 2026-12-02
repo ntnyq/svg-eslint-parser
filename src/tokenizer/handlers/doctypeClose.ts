@@ -1,5 +1,5 @@
+import { isWhitespace } from '../../syntax/xmlWhitespace'
 import { calculateTokenPosition } from '../calculateTokenPosition'
-import { isWhitespace } from '../isWhitespace'
 import { TokenizerContextTypes } from '../tokenizerContextTypes'
 import { TokenTypes } from '../tokenTypes'
 import type { CharsBuffer } from '../charsBuffer'
@@ -12,7 +12,7 @@ import type { TokenizerState } from '../tokenizerState'
  * @param state - Mutable tokenizer state for this context.
  */
 export function parse(chars: CharsBuffer, state: TokenizerState) {
-  if (state.accumulatedContent.length() === 0 && isWhitespace(chars.value())) {
+  if (!state.accumulatedContent.last() && isWhitespace(chars.value())) {
     state.decisionBuffer.clear()
     state.sourceCode.next()
 

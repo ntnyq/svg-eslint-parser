@@ -1,5 +1,6 @@
+import { XML_DECLARATION_END } from '../../syntax/constants'
+import { isWhitespace } from '../../syntax/xmlWhitespace'
 import { calculateTokenPosition } from '../calculateTokenPosition'
-import { isWhitespace } from '../isWhitespace'
 import { SPECIAL_CHAR } from '../specialChar'
 import { TokenizerContextTypes } from '../tokenizerContextTypes'
 import { TokenTypes } from '../tokenTypes'
@@ -39,7 +40,13 @@ function parseKeyEnd(state: TokenizerState) {
  * @param state - Mutable tokenizer state for this context.
  */
 export function parse(chars: CharsBuffer, state: TokenizerState) {
-  if (isKeyBreak(chars)) {
+  if (
+    isKeyBreak(chars) ||
+    state.sourceCode.source.startsWith(
+      XML_DECLARATION_END,
+      state.sourceCode.index(),
+    )
+  ) {
     return parseKeyEnd(state)
   }
 

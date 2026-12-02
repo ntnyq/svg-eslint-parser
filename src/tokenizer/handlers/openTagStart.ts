@@ -1,6 +1,6 @@
 import { parseOpenTagName } from '../../syntax/parseOpenTagName'
+import { isWhitespace } from '../../syntax/xmlWhitespace'
 import { calculateTokenPosition } from '../calculateTokenPosition'
-import { isWhitespace } from '../isWhitespace'
 import { SPECIAL_CHAR } from '../specialChar'
 import { TokenizerContextTypes } from '../tokenizerContextTypes'
 import { TokenTypes } from '../tokenTypes'

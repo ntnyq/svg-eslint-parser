@@ -37,6 +37,7 @@ export function createState(
       context ?? createContext(ConstructTreeContextTypes.TagContent, rootNode),
     rootNode,
     errorHandler: new ErrorHandler(),
+    openTagCounts: new Map(),
   }
 }
 

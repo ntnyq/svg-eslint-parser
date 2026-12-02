@@ -1,5 +1,4 @@
 import { walkAST } from './traverseAST'
-import type { Range, SourceLocation } from '../source/types'
 import type { AnyNode } from './types'
 
 /**
@@ -80,26 +79,4 @@ export function cloneNodeWithParent<T extends AnyNode>(
   })
 
   return cloned
-}
-
-/**
- * Create a minimal node with required properties
- * @param type - Node type
- * @param range - Source range
- * @param loc - Source location
- * @returns Minimal node object
- */
-export function createMinimalNode(
-  type: string,
-  range: Range,
-  loc: SourceLocation,
-): AnyNode {
-  return {
-    type: type as any,
-    range: [...range],
-    loc: {
-      start: { ...loc.start },
-      end: { ...loc.end },
-    },
-  } as any
 }

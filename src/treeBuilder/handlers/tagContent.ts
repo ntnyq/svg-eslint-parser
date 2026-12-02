@@ -15,6 +15,7 @@ import {
   getParentContext,
   reprocess,
 } from '../transitions'
+import { updateOpenTagCount } from '../updateOpenTagCount'
 import type { ProcessingInstructionNode, TextNode } from '../../ast/types'
 import type { AnyToken } from '../../tokenizer/token'
 import type {
@@ -36,6 +37,7 @@ function addUnclosedTagError(
 ) {
   node.range[1] = closeToken.range[0]
   node.loc.end = { ...closeToken.loc.start }
+  updateOpenTagCount(state, node.name, -1)
   state.errorHandler.addError({
     type: ParseErrorType.UnclosedTag,
     message: `Unclosed tag "${node.name ?? 'unknown'}".`,
@@ -200,6 +202,12 @@ const dispatchToken = createTokenDispatcher(
           loc: cloneLocation(token.loc),
           recovery: 'The mismatched closing tag was skipped.',
         })
+
+        // Only scan the stack when a matching ancestor will be closed.
+        if (!state.openTagCounts.has(closeTagName)) {
+          return consume(state)
+        }
+
         // Each Tag frame owns one open element. Context frames restore both
         // the ancestor element and its parsing context in a single transition.
         let ancestor = state.currentContext.parentRef?.parentRef

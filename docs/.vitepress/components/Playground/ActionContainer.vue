@@ -1,31 +1,25 @@
 <script lang="ts" setup>
 import { useFileDialog } from '@vueuse/core'
-import { shallowRef } from 'vue'
 import { useSharedPlaygroundState } from '../../composables/usePlaygroundState'
 
 const {
   open: openFileDialog,
   reset: resetSelectedFiles,
   onChange: handleFileDialogChange,
-} = useFileDialog({ multiple: false, accept: '.svg' })
-const { setCode, resetPlayground, errorRecovery } = useSharedPlaygroundState()
-const importError = shallowRef('')
+} = useFileDialog({
+  multiple: false,
+  accept: '.svg',
+})
 
-async function tryLoadFile(file: File) {
-  importError.value = ''
-
-  try {
-    setCode(await file.text())
-  } catch {
-    importError.value = 'Could not read this SVG. Try opening the file again.'
-  } finally {
-    resetSelectedFiles()
-  }
-}
+const { importFile, importError, resetPlayground, errorRecovery } =
+  useSharedPlaygroundState()
 
 handleFileDialogChange(files => {
-  if (files?.length) {
-    tryLoadFile(files[0])
+  const file = files?.[0]
+
+  if (file) {
+    resetSelectedFiles()
+    importFile(file)
   }
 })
 </script>

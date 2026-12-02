@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { NodeTypes, ParseErrorType } from '../../src'
+import { NodeTypes, ParseErrorType, traverseAST } from '../../src'
 import { parseSource } from '../../src/parser/parseSource'
 import type {
   CommentNode,
@@ -10,6 +10,40 @@ import type {
 } from '../../src/ast/types'
 
 describe('unexpected end of input', () => {
+  it.each([
+    '<?xml version="1.0"\r\nencoding="UTF-8" ',
+    '<?xml version="1.0" encoding=',
+    '<!DOCTYPE svg SYSTEM "unfinished',
+    '<!DOCTYPE svg \r\n ',
+  ])(
+    'contains recovered declaration attributes in their parent span: %j',
+    source => {
+      const { ast } = parseSource(source)
+      const node = ast.children[0]
+
+      expect(node.range).toEqual(ast.range)
+      expect(node.loc.end).toEqual(ast.loc.end)
+      traverseAST(node, {
+        enter(child, parent) {
+          const owner = parent ?? ast
+
+          expect(child.range[0]).toBeGreaterThanOrEqual(owner.range[0])
+          expect(child.range[1]).toBeLessThanOrEqual(owner.range[1])
+        },
+      })
+    },
+  )
+
+  it.each(['<svg a=', '<svg a="', '<svg a="unfinished'])(
+    'includes consumed attribute syntax in the recovered attribute span: %j',
+    source => {
+      const { ast } = parseSource(source)
+      const element = ast.children[0] as ElementNode
+
+      expect(element.attributes[0].range).toEqual([5, source.length])
+      expect(element.attributes[0].loc.end).toEqual(ast.loc.end)
+    },
+  )
   it('keeps an incomplete opening tag in the AST', () => {
     const source = '<svg'
     const result = parseSource(source)

@@ -53,13 +53,13 @@ describe('attribute parsing', () => {
 
   it('should parse attributes with special characters', () => {
     const source =
-      '<svg data-value="foo@bar.com" aria-label="Test & Demo"></svg>'
+      '<svg data-value="foo@bar.com" aria-label="Test &amp; Demo"></svg>'
     const { ast } = parseForESLint(source)
     const document = ast.document
     const element = document.children[0] as ElementNode
 
     expect(element.attributes[0].value?.value).toBe('foo@bar.com')
-    expect(element.attributes[1].value?.value).toBe('Test & Demo')
+    expect(element.attributes[1].value?.value).toBe('Test &amp; Demo')
   })
 
   it('should parse attributes with spaces in values', () => {

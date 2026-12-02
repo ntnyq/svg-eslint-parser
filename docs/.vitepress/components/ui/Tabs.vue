@@ -6,6 +6,7 @@ const props = withDefaults(
   defineProps<{
     options?: TabOption<Name>[]
     label?: string
+    panelId?: string
   }>(),
   {
     options: () => [],
@@ -86,6 +87,7 @@ onMounted(() => {
       v-for="item in options"
       :key="item.name"
       :item
+      :panel-id
       :is-active="activeItem === item.name"
     />
   </div>

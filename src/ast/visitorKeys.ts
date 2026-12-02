@@ -38,11 +38,3 @@ export const visitorKeys: SourceCode.VisitorKeys = {
   ...keys,
   Tag: keys.Element,
 }
-
-/**
- * Get the parser's visitor keys.
- * @returns Shared visitor key map
- */
-export function getVisitorKeys(): SourceCode.VisitorKeys {
-  return visitorKeys
-}

@@ -3,7 +3,7 @@ import { useEventListener } from '@vueuse/core'
 import { onMounted, ref } from 'vue'
 import { useSharedPlaygroundState } from '../composables/usePlaygroundState'
 
-const { setCode } = useSharedPlaygroundState()
+const { importFile } = useSharedPlaygroundState()
 
 const isDragging = ref(false)
 
@@ -14,24 +14,22 @@ function isFileDrag(evt: DragEvent) {
 }
 
 function onDragEnter(evt: DragEvent) {
-  evt.preventDefault()
-
   if (!isFileDrag(evt)) {
     return
   }
 
+  evt.preventDefault()
   dragCounter++
   isDragging.value = true
 }
 
 function onDragLeave(evt: DragEvent) {
-  evt.preventDefault()
-
   if (!isFileDrag(evt)) {
     return
   }
 
-  dragCounter--
+  evt.preventDefault()
+  dragCounter = Math.max(0, dragCounter - 1)
 
   if (dragCounter <= 0) {
     isDragging.value = false
@@ -39,42 +37,25 @@ function onDragLeave(evt: DragEvent) {
 }
 
 function onDragOver(evt: DragEvent) {
-  evt.preventDefault()
+  if (isFileDrag(evt)) {
+    evt.preventDefault()
+  }
 }
 
-async function onImportFile(files?: FileList | null) {
-  if (!files) {
-    return
-  }
-
-  const file = files[0]
-  const fileExt = file.name.split('.').pop()?.toLowerCase()
-  const fileContent = await file.text()
-
-  if (fileExt !== 'svg') {
-    // oxlint-disable-next-line no-console
-    return console.log(`Expected SVG file, but got ${fileExt}`)
-  }
-
-  if (!fileContent.trim().length) {
-    // oxlint-disable-next-line no-console
-    return console.log('Empty SVG file')
-  }
-
-  setCode(fileContent)
-}
-
-async function onDrop(evt: DragEvent) {
-  evt.preventDefault()
-
+function onDrop(evt: DragEvent) {
   if (!isFileDrag(evt)) {
     return
   }
 
+  evt.preventDefault()
   isDragging.value = false
   dragCounter = 0
 
-  await onImportFile(evt.dataTransfer?.files)
+  const file = evt.dataTransfer?.files[0]
+
+  if (file) {
+    importFile(file)
+  }
 }
 
 onMounted(() => {

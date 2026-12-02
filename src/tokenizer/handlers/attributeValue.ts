@@ -1,4 +1,4 @@
-import { isWhitespace } from '../isWhitespace'
+import { isWhitespace } from '../../syntax/xmlWhitespace'
 import { SPECIAL_CHAR } from '../specialChar'
 import { TokenizerContextTypes } from '../tokenizerContextTypes'
 import { TokenTypes } from '../tokenTypes'

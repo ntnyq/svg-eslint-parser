@@ -104,7 +104,7 @@ export function validateNode(node: AnyNode): boolean {
 }
 
 /**
- * Check if a node is of a specific type with type guard
+ * Check if a node has the specified type.
  * @param node - Node to check
  * @param type - Expected node type
  * @returns True if node is of the specified type

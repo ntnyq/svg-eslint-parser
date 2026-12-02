@@ -1,18 +1,13 @@
-import type { AnyNode } from '../ast/types'
-import type { AnyToken } from '../tokenizer/token'
-import type { AnyContextualNode } from './contextualNode'
+import type { Locations } from '../source/types'
 
 /**
- * Update a node's end position and location based on a token
+ * Update a node's end position and location from a source span.
  * @param node - Node to update
- * @param token - Token containing the new end position
+ * @param span - Source span containing the new end position
  */
-export function updateNodeEnd(
-  node: AnyNode | AnyContextualNode,
-  token: AnyToken,
-) {
-  node.range[1] = token.range[1]
+export function updateNodeEnd(node: Locations, span: Locations) {
+  node.range[1] = span.range[1]
   node.loc.end = {
-    ...token.loc.end,
+    ...span.loc.end,
   }
 }

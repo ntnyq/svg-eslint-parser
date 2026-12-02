@@ -85,6 +85,7 @@ export function tokenizeChars(
   > = contextHandlers,
 ) {
   const visitedContexts = new Set<TokenizerContextTypes>()
+  let constructStart = state.sourceCode.index()
 
   while (!state.sourceCode.isEof()) {
     const sourceOffset = state.sourceCode.index()
@@ -104,7 +105,17 @@ export function tokenizeChars(
     }
 
     state.decisionBuffer.concat(state.sourceCode.current())
+    const candidateStart =
+      context === TokenizerContextTypes.Data
+        ? state.decisionBuffer.first().range[0]
+        : undefined
+
     handler.parse(state.decisionBuffer, state)
+
+    if (candidateStart !== undefined && state.currentContext !== context) {
+      constructStart = candidateStart
+    }
+
     const offsetAdvance = state.sourceCode.index() - sourceOffset
 
     if (offsetAdvance !== 0 && offsetAdvance !== 1) {
@@ -132,7 +143,7 @@ export function tokenizeChars(
     handler.handleContentEnd(state)
   }
 
-  finalizeTokenizer(state)
+  finalizeTokenizer(state, constructStart)
 }
 
 /**
@@ -159,6 +170,10 @@ export function tokenize(source: string): {
         tokens.push(...newTokens)
       },
     },
+  }
+
+  if (source.startsWith('\u{FEFF}')) {
+    state.sourceCode.next()
   }
 
   tokenizeChars(state)

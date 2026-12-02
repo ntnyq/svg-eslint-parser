@@ -24,8 +24,9 @@ the recovered AST and inspect `services.errors` instead.
 
 Well-formedness validation covers the document root, top-level content, XML
 declaration and DOCTYPE placement, XML names, comments, processing instructions,
-and element attributes. Recovery mode preserves invalid constructs in the AST
-where possible and reports each issue with its source range.
+element attributes, and reference syntax in text and attribute values. Recovery
+mode preserves invalid constructs in the AST where possible and reports issues
+with their source ranges.
 
 DOCTYPE external IDs require `SYSTEM` followed by one quoted system identifier,
 or `PUBLIC` followed by a quoted public identifier and a quoted system
@@ -34,8 +35,10 @@ whitespace. Processing-instruction targets must immediately follow `<?`; only
 XML whitespace (space, tab, CR, and LF) separates targets from data or surrounds
 the root element.
 
-This is not SVG schema or DTD validation: the parser accepts XML element names
-beyond SVG, and keeps entity references and DOCTYPE internal subsets as text.
+The parser accepts XML element names beyond SVG. It keeps entity references and
+DOCTYPE internal subsets as text. Entity declarations and SVG schemas are outside
+the validation scope. A leading byte order mark is skipped when reading markup.
+Direct calls measure ranges against the original string, including the mark.
 
 **Example:**
 

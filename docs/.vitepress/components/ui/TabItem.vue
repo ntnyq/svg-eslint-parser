@@ -3,6 +3,7 @@ import type { TabOption } from './tabOption'
 
 defineProps<{
   item: TabOption
+  panelId?: string
   isActive?: boolean
 }>()
 const emit = defineEmits<{
@@ -13,6 +14,7 @@ const emit = defineEmits<{
 <template>
   <button
     @click="emit('click', $event)"
+    :aria-controls="panelId"
     :aria-selected="isActive"
     :tabindex="isActive ? 0 : -1"
     :class="{
@@ -21,6 +23,7 @@ const emit = defineEmits<{
       'cursor-not-allowed': item.disabled,
     }"
     :disabled="item.disabled"
+    :id="panelId && `${panelId}-${item.name}`"
     class="relative h-8 flex-center rounded-md px-3 hover:bg-$vp-c-default-soft"
     type="button"
     role="tab"

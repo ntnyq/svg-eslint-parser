@@ -1,8 +1,15 @@
 <script lang="ts" setup>
 import { useClipboard } from '@vueuse/core'
+import { defineAsyncComponent, shallowRef, useId, watch } from 'vue'
 import { useSharedPlaygroundState } from '../../composables/usePlaygroundState'
 import { OutputTab } from '../../constants'
 import type { TabOption } from '../ui/tabOption'
+
+const TreeContainer = defineAsyncComponent(() => import('./TreeContainer.vue'))
+const JsonContainer = defineAsyncComponent(() => import('./JsonContainer.vue'))
+const TokensContainer = defineAsyncComponent(
+  () => import('./TokensContainer.vue'),
+)
 
 const {
   activeOutputTab,
@@ -13,7 +20,33 @@ const {
   errorRecovery,
   summary,
 } = useSharedPlaygroundState()
+
 const { copy, copied } = useClipboard({ legacy: true })
+const copyError = shallowRef('')
+const panelId = useId()
+
+watch(parseResult, () => {
+  copyError.value = ''
+})
+
+async function copyParserResult() {
+  const json = parseResultJson.value
+
+  if (!json) {
+    copyError.value = 'This AST could not be serialized to JSON.'
+
+    return
+  }
+
+  copyError.value = ''
+
+  try {
+    await copy(json)
+  } catch {
+    copyError.value = 'Could not copy the parser result.'
+  }
+}
+
 const outputTabOptions: TabOption<OutputTab>[] = [
   { name: OutputTab.Tree, title: 'Tree' },
   { name: OutputTab.Json, title: 'JSON' },
@@ -30,11 +63,15 @@ const outputTabOptions: TabOption<OutputTab>[] = [
       <Tabs
         v-model="activeOutputTab"
         :options="outputTabOptions"
+        :panel-id
         label="Output view"
       />
       <button
-        @click="copy(parseResultJson)"
-        :disabled="!parseResult"
+        @click="copyParserResult"
+        :disabled="
+          !parseResult ||
+          (activeOutputTab === OutputTab.Json && !parseResultJson)
+        "
         :aria-label="copied ? 'Copied JSON' : 'Copy parser result as JSON'"
         :title="copied ? 'Copied JSON' : 'Copy parser result as JSON'"
         type="button"
@@ -46,9 +83,19 @@ const outputTabOptions: TabOption<OutputTab>[] = [
         />
       </button>
     </div>
+    <p
+      v-if="copyError"
+      class="px-3 py-2 text-xs text-$vp-c-danger-1"
+      role="status"
+    >
+      {{ copyError }}
+    </p>
     <div
       v-if="parseError"
+      :aria-labelledby="`${panelId}-${activeOutputTab}`"
+      :id="panelId"
       class="min-h-0 flex-1 overflow-auto p-6"
+      role="tabpanel"
     >
       <div
         class="mb-4 i-lucide:file-warning text-2xl text-$vp-c-danger-1"
@@ -67,7 +114,10 @@ const outputTabOptions: TabOption<OutputTab>[] = [
     </div>
     <div
       v-else
+      :aria-labelledby="`${panelId}-${activeOutputTab}`"
+      :id="panelId"
       class="min-h-0 flex-1"
+      role="tabpanel"
     >
       <JsonContainer v-if="activeOutputTab === OutputTab.Json" />
       <TreeContainer v-else-if="activeOutputTab === OutputTab.Tree" />

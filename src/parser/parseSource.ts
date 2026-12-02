@@ -1,4 +1,3 @@
-import { clearParent } from '../ast/clearParent'
 import { sortDiagnostics } from '../diagnostics/sortDiagnostics'
 import { tokenize } from '../tokenizer'
 import { constructTree } from '../treeBuilder'
@@ -12,13 +11,13 @@ import type { ParseResult } from './types'
  * @returns Direct parser result with document AST, tokens, and diagnostics
  */
 export function parseSource(source: string): ParseResult {
-  const { errors: tokenizerErrors, tokens } = tokenize(source)
+  const { errors: tokenizerErrors, state, tokens } = tokenize(source)
   const {
     ast,
     errors: constructorErrors,
     warnings,
   } = constructTree(tokens, source)
-  const validationErrors = validateDocument(ast, tokens)
+  const validationErrors = validateDocument(ast, tokens, state.sourceCode)
   const errors = sortDiagnostics([
     ...tokenizerErrors,
     ...constructorErrors,
@@ -26,7 +25,7 @@ export function parseSource(source: string): ParseResult {
   ])
 
   return {
-    ast: clearParent(ast),
+    ast,
     errors,
     tokens,
     warnings: sortDiagnostics(warnings),
