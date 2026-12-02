@@ -4,6 +4,23 @@
 
 This guide helps you migrate to the latest version of svg-eslint-parser with improved AST structure and new utility functions.
 
+## Upgrading from v0.5 to v0.6 {#upgrading-to-v0-6}
+
+- Rename `findNodeByType()` imports and calls to `findNodesByType()`. The function
+  returns the same array of matches in depth-first order and infers the same node
+  types. Use `findFirstNodeByType()` to get the first match or `undefined`.
+- Use `ParseDiagnostic` for objects in `services.errors` and `services.warnings`.
+  This replaces `AST.ParseError`. Import `ParseError` from the package root to
+  catch or inspect the exception thrown in strict mode.
+- `ConstructTreeState`, `ConstructTreeHandler`, `AnyContextualNode`, and the
+  `Contextual*` types were removed from the package root and the `AST` namespace.
+  To inspect parsed nodes, use `parse()` or `parseForESLint()` with public types
+  such as `DocumentNode`, `ElementNode`, and `AnyNode`. For custom builders,
+  define application-owned state and handler types and model incomplete nodes
+  with `PartialBy` over the corresponding public node type. For example,
+  `PartialBy<ElementNode, 'name' | 'selfClosing'>` makes those fields optional
+  while an element is being built.
+
 ## What's Changed
 
 ### Enhanced AST Structure (v0.0.4+)
@@ -24,28 +41,7 @@ Added comprehensive utility functions for AST manipulation:
 - **Manipulation**: `cloneNode()`, `cloneNodeWithParent()`, `filterNodes()`, `mapNodes()`
 - **Analysis**: `countNodes()`, `getNodeDepth()`, `getParentChain()`
 
-### Current refactor
-
-`findNodesByType()` is a new, clearer name for the query that returns an array.
-The original `findNodeByType()` remains an identical alias, with the same node
-type inference. Existing imports can stay unchanged; use
-`findFirstNodeByType()` when a single result is needed.
-
-`ParseDiagnostic` now names recoverable diagnostic objects. The thrown
-`ParseError` class keeps its name and constructor signatures, and the old
-`AST.ParseError` diagnostic type remains as a deprecated alias.
-
-Published construction types remain available for compatibility. In particular,
-`ConstructTreeState<ContextualElementNode>` still accepts the node type as its
-generic parameter, exposes `currentNode`, and allows updates to `caretPosition`
-and `currentContext`. `ConstructTreeHandler` still accepts an object with a
-`construct` method. The `Contextual*` types keep their original partial fields,
-and the same contracts remain available through `AST`.
-
-These construction declarations are deprecated. They are isolated from the
-parser's stricter internal state machine, so existing code does not need to
-adopt context-based generics or internal transitions. New consumers should use
-`parse()`, `parseForESLint()`, and completed AST node types.
+### Playground
 
 The documentation's AST Viewer now exposes only its implemented display options:
 `value`, `hideCopyButton`, and `showTokens` (default `true`). Unconnected cursor,

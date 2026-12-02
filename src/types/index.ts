@@ -6,7 +6,9 @@
 export { ParseErrorType } from '../diagnostics/types'
 export type { AnyToken, Token } from '../tokenizer/token'
 export type { Options, ParseResult } from '../parser/types'
+export type { PartialBy } from '../treeBuilder/contextualNode'
 export type { TokenizerState } from '../tokenizer/tokenizerState'
+export type { ErrorContext, ParseDiagnostic } from '../diagnostics/types'
 export type { TokenizeHandler } from '../tokenizer/tokenizerContextHandler'
 export type {
   Locations,
@@ -14,11 +16,6 @@ export type {
   Range,
   SourceLocation,
 } from '../source/types'
-export type {
-  ErrorContext,
-  ParseDiagnostic,
-  ParseError,
-} from '../diagnostics/types'
 export type {
   ConstructTreeContext,
   ConstructTreeNodeMap,
@@ -34,22 +31,6 @@ export type {
   SVGRuleNodeType,
   SVGSourceCode,
 } from '../eslint/types'
-export type {
-  AnyContextualNode,
-  ConstructTreeHandler,
-  ConstructTreeState,
-  ContextualAttributeNode,
-  ContextualCDATANode,
-  ContextualCommentNode,
-  ContextualDoctypeAttributeNode,
-  ContextualDoctypeNode,
-  ContextualDocumentNode,
-  ContextualElementNode,
-  ContextualNode,
-  ContextualXMLDeclarationAttributeNode,
-  ContextualXMLDeclarationNode,
-  PartialBy,
-} from '../compat/treeBuilderTypes'
 export type {
   AnyNode,
   AttributeKeyNode,

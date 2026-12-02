@@ -26,13 +26,6 @@ const tags = findNodesByType(ast.document, NodeTypes.Element)
 // Returns all Element nodes in the AST
 ```
 
-### findNodeByType()
-
-Compatibility alias of `findNodesByType()`. Both exports refer to the same
-function and return arrays with the same inferred node types. Existing imports
-continue to work; new code can use the plural name to make the return shape clear.
-Use `findFirstNodeByType()` when you need a single node or `undefined`.
-
 ### findFirstNodeByType()
 
 Find the first node of a specific type in the AST.

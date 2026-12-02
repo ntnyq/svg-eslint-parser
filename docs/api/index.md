@@ -74,8 +74,6 @@ import type { ParseDiagnostic } from 'svg-eslint-parser'
 The thrown `ParseError` extends `SyntaxError` and includes `code`, `index`,
 `lineNumber`, `column`, and the original diagnostic in `cause`. Its line and
 column are 1-based; diagnostic `loc` uses 1-based lines and 0-based columns.
-The legacy diagnostic name `AST.ParseError` remains as a deprecated alias for
-`ParseDiagnostic`; the package-level `ParseError` is the exception class.
 
 ### parse()
 
@@ -172,49 +170,13 @@ export default defineSVGRule({
 })
 ```
 
-### Construction state types
+### Package entry points
 
-Existing state-machine types, context enums, syntax constants, and the `AST`
-namespace remain available from `svg-eslint-parser` for compatibility. Their
-definitions now live with the modules that own them, while the package entry
-lists its exports explicitly. Moving or adding an internal helper does not
-automatically expose it from the package.
+Import parser functions and types from `svg-eslint-parser`. Package metadata is
+available from `svg-eslint-parser/package.json`. TypeScript consumers can also
+use the `AST` namespace for grouped type imports.
 
-Supported package entry points remain `svg-eslint-parser` and
-`svg-eslint-parser/package.json`; source-directory paths are implementation
-details. Continue importing existing names from the package root.
-
-Published `ConstructTreeState<Node>`, `ConstructTreeHandler`, and `Contextual*`
-types retain their original shapes from both the package root and the `AST`
-namespace. They are deprecated compatibility declarations: the state still has
-a mutable `caretPosition`, `currentNode`, and `currentContext` with optional
-`content` and `parentRef`. The handler still has a `construct(token, state)`
-method. Existing partial-node declarations also remain accepted.
-
-```typescript
-import type {
-  ConstructTreeState,
-  ContextualElementNode,
-} from 'svg-eslint-parser'
-
-function advance(state: ConstructTreeState<ContextualElementNode>) {
-  state.caretPosition++
-
-  return state.currentNode
-}
-```
-
-Parser internals use separate, stricter types with context-bound nodes and
-read-only frames. Internal transitions consume one token or reprocess it in a
-different context. These internal states are not exposed by `parse()` or
-`parseForESLint()` and are not interchangeable with the legacy declarations.
-New consumers should use the public parsing functions and completed AST types.
-
-`state.caretPosition` retains its existing name and shape for compatibility. It
-is the zero-based index of the next **token**, not a source character offset.
-Tokenizer source offsets and AST `range` entries count UTF-16 code units.
-Existing `TokenizerContextTypes` members, including `AttributeValueWrapped`
-and `AttributeValueBare`, also retain their names and string values.
+For changes to public types in v0.6, see the [migration guide](/guide/migration#upgrading-to-v0-6).
 
 ### Result and query names
 
@@ -224,6 +186,5 @@ and `AttributeValueBare`, also retain their names and string values.
 names measurements `parseDurationMs` and `sourceSizeBytes` to state their units.
 The public result fields keep their existing names.
 
-The preferred plural query, [`findNodesByType()`](./utilities#findnodesbytype),
-returns all matching nodes. `findNodeByType()` remains an identical compatibility
-alias; `findFirstNodeByType()` returns a single match or `undefined`.
+[`findNodesByType()`](./utilities#findnodesbytype) returns all matching nodes.
+`findFirstNodeByType()` returns the first match or `undefined`.

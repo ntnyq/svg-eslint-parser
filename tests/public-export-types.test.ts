@@ -52,41 +52,10 @@ import type {
   XMLDeclarationAttributeValueNode as OwnedXMLDeclarationAttributeValueNode,
   XMLDeclarationNode as OwnedXMLDeclarationNode,
 } from '../src/ast/types'
-import type {
-  AnyContextualNode as NamespaceAnyContextualNode,
-  ConstructTreeHandler as NamespaceConstructTreeHandler,
-  ConstructTreeState as NamespaceConstructTreeState,
-  ContextualAttributeNode as NamespaceContextualAttributeNode,
-  ContextualCDATANode as NamespaceContextualCDATANode,
-  ContextualCommentNode as NamespaceContextualCommentNode,
-  ContextualDoctypeAttributeNode as NamespaceContextualDoctypeAttributeNode,
-  ContextualDoctypeNode as NamespaceContextualDoctypeNode,
-  ContextualDocumentNode as NamespaceContextualDocumentNode,
-  ContextualElementNode as NamespaceContextualElementNode,
-  ContextualNode as NamespaceContextualNode,
-  ContextualXMLDeclarationAttributeNode as NamespaceContextualXMLDeclarationAttributeNode,
-  ContextualXMLDeclarationNode as NamespaceContextualXMLDeclarationNode,
-  PartialBy as NamespacePartialBy,
-  AnyContextualNode as OwnedAnyContextualNode,
-  ConstructTreeHandler as OwnedConstructTreeHandler,
-  ConstructTreeState as OwnedConstructTreeState,
-  ContextualAttributeNode as OwnedContextualAttributeNode,
-  ContextualCDATANode as OwnedContextualCDATANode,
-  ContextualCommentNode as OwnedContextualCommentNode,
-  ContextualDoctypeAttributeNode as OwnedContextualDoctypeAttributeNode,
-  ContextualDoctypeNode as OwnedContextualDoctypeNode,
-  ContextualDocumentNode as OwnedContextualDocumentNode,
-  ContextualElementNode as OwnedContextualElementNode,
-  ContextualNode as OwnedContextualNode,
-  ContextualXMLDeclarationAttributeNode as OwnedContextualXMLDeclarationAttributeNode,
-  ContextualXMLDeclarationNode as OwnedContextualXMLDeclarationNode,
-  PartialBy as OwnedPartialBy,
-} from '../src/compat/treeBuilderTypes'
 import type { ParseError as OwnedParseError } from '../src/diagnostics/parseError'
 import type {
   ErrorContext as NamespaceErrorContext,
   ParseDiagnostic as NamespaceParseDiagnostic,
-  ParseError as NamespaceParseError,
   ParseErrorType as NamespaceParseErrorType,
   ErrorContext as OwnedErrorContext,
   ParseDiagnostic as OwnedParseDiagnostic,
@@ -151,6 +120,10 @@ import type {
   ConstructTreeContext as OwnedConstructTreeContext,
   ConstructTreeNodeMap as OwnedConstructTreeNodeMap,
 } from '../src/treeBuilder/constructTreeState'
+import type {
+  PartialBy as NamespacePartialBy,
+  PartialBy as OwnedPartialBy,
+} from '../src/treeBuilder/contextualNode'
 
 type PublicTypes = {
   ParseError: Public.ParseError
@@ -199,23 +172,10 @@ type PublicTypes = {
   SVGRuleContext: Public.SVGRuleContext
   SVGRuleModule: Public.SVGRuleModule
   SVGRuleNodeType: Public.SVGRuleNodeType
-  AnyContextualNode: Public.AnyContextualNode
-  ContextualAttributeNode: Public.ContextualAttributeNode
-  ContextualCDATANode: Public.ContextualCDATANode
-  ContextualCommentNode: Public.ContextualCommentNode
-  ContextualDoctypeAttributeNode: Public.ContextualDoctypeAttributeNode
-  ContextualDoctypeNode: Public.ContextualDoctypeNode
-  ContextualDocumentNode: Public.ContextualDocumentNode
-  ContextualNode: Public.ContextualNode<Public.ElementNode, never>
-  ContextualElementNode: Public.ContextualElementNode
-  ContextualXMLDeclarationAttributeNode: Public.ContextualXMLDeclarationAttributeNode
-  ContextualXMLDeclarationNode: Public.ContextualXMLDeclarationNode
   PartialBy: Public.PartialBy<Public.ElementNode, 'name'>
   TokenizerState: Public.TokenizerState
   ConstructTreeNodeMap: Public.ConstructTreeNodeMap
   ConstructTreeContext: Public.ConstructTreeContext
-  ConstructTreeState: Public.ConstructTreeState
-  ConstructTreeHandler: Public.ConstructTreeHandler
   TokenizeHandler: Public.TokenizeHandler
   NodeTypes: Public.NodeTypes
   TokenTypes: Public.TokenTypes
@@ -269,30 +229,17 @@ type OwnedTypes = {
   SVGRuleContext: OwnedSVGRuleContext
   SVGRuleModule: OwnedSVGRuleModule
   SVGRuleNodeType: OwnedSVGRuleNodeType
-  AnyContextualNode: OwnedAnyContextualNode
-  ContextualAttributeNode: OwnedContextualAttributeNode
-  ContextualCDATANode: OwnedContextualCDATANode
-  ContextualCommentNode: OwnedContextualCommentNode
-  ContextualDoctypeAttributeNode: OwnedContextualDoctypeAttributeNode
-  ContextualDoctypeNode: OwnedContextualDoctypeNode
-  ContextualDocumentNode: OwnedContextualDocumentNode
-  ContextualNode: OwnedContextualNode<Public.ElementNode, never>
-  ContextualElementNode: OwnedContextualElementNode
-  ContextualXMLDeclarationAttributeNode: OwnedContextualXMLDeclarationAttributeNode
-  ContextualXMLDeclarationNode: OwnedContextualXMLDeclarationNode
   PartialBy: OwnedPartialBy<Public.ElementNode, 'name'>
   TokenizerState: OwnedTokenizerState
   ConstructTreeNodeMap: OwnedConstructTreeNodeMap
   ConstructTreeContext: OwnedConstructTreeContext
-  ConstructTreeState: OwnedConstructTreeState
-  ConstructTreeHandler: OwnedConstructTreeHandler
   TokenizeHandler: OwnedTokenizeHandler
   NodeTypes: OwnedNodeTypes
   TokenTypes: OwnedTokenTypes
   TokenizerContextTypes: OwnedTokenizerContextTypes
   ConstructTreeContextTypes: OwnedConstructTreeContextTypes
 }
-type LegacyNamespace = {
+type PublicNamespace = {
   BaseNode: Public.AST.BaseNode
   SimpleNode: Public.AST.SimpleNode<Public.NodeTypes.Text>
   TextNode: Public.AST.TextNode
@@ -329,7 +276,6 @@ type LegacyNamespace = {
   ParseResult: Public.AST.ParseResult
   ParseErrorType: Public.AST.ParseErrorType
   ParseDiagnostic: Public.AST.ParseDiagnostic
-  ParseError: Public.AST.ParseError
   ErrorContext: Public.AST.ErrorContext
   SVGNodeMap: Public.AST.SVGNodeMap
   SVGRuleNodeMap: Public.AST.SVGRuleNodeMap
@@ -338,23 +284,10 @@ type LegacyNamespace = {
   SVGRuleContext: Public.AST.SVGRuleContext
   SVGRuleModule: Public.AST.SVGRuleModule
   SVGRuleNodeType: Public.AST.SVGRuleNodeType
-  AnyContextualNode: Public.AST.AnyContextualNode
-  ContextualAttributeNode: Public.AST.ContextualAttributeNode
-  ContextualCDATANode: Public.AST.ContextualCDATANode
-  ContextualCommentNode: Public.AST.ContextualCommentNode
-  ContextualDoctypeAttributeNode: Public.AST.ContextualDoctypeAttributeNode
-  ContextualDoctypeNode: Public.AST.ContextualDoctypeNode
-  ContextualDocumentNode: Public.AST.ContextualDocumentNode
-  ContextualNode: Public.AST.ContextualNode<Public.ElementNode, never>
-  ContextualElementNode: Public.AST.ContextualElementNode
-  ContextualXMLDeclarationAttributeNode: Public.AST.ContextualXMLDeclarationAttributeNode
-  ContextualXMLDeclarationNode: Public.AST.ContextualXMLDeclarationNode
   PartialBy: Public.AST.PartialBy<Public.ElementNode, 'name'>
   TokenizerState: Public.AST.TokenizerState
   ConstructTreeNodeMap: Public.AST.ConstructTreeNodeMap
   ConstructTreeContext: Public.AST.ConstructTreeContext
-  ConstructTreeState: Public.AST.ConstructTreeState
-  ConstructTreeHandler: Public.AST.ConstructTreeHandler
   TokenizeHandler: Public.AST.TokenizeHandler
 }
 type OwnedNamespace = {
@@ -394,7 +327,6 @@ type OwnedNamespace = {
   ParseResult: NamespaceParseResult
   ParseErrorType: NamespaceParseErrorType
   ParseDiagnostic: NamespaceParseDiagnostic
-  ParseError: NamespaceParseError
   ErrorContext: NamespaceErrorContext
   SVGNodeMap: NamespaceSVGNodeMap
   SVGRuleNodeMap: NamespaceSVGRuleNodeMap
@@ -403,32 +335,19 @@ type OwnedNamespace = {
   SVGRuleContext: NamespaceSVGRuleContext
   SVGRuleModule: NamespaceSVGRuleModule
   SVGRuleNodeType: NamespaceSVGRuleNodeType
-  AnyContextualNode: NamespaceAnyContextualNode
-  ContextualAttributeNode: NamespaceContextualAttributeNode
-  ContextualCDATANode: NamespaceContextualCDATANode
-  ContextualCommentNode: NamespaceContextualCommentNode
-  ContextualDoctypeAttributeNode: NamespaceContextualDoctypeAttributeNode
-  ContextualDoctypeNode: NamespaceContextualDoctypeNode
-  ContextualDocumentNode: NamespaceContextualDocumentNode
-  ContextualNode: NamespaceContextualNode<Public.ElementNode, never>
-  ContextualElementNode: NamespaceContextualElementNode
-  ContextualXMLDeclarationAttributeNode: NamespaceContextualXMLDeclarationAttributeNode
-  ContextualXMLDeclarationNode: NamespaceContextualXMLDeclarationNode
   PartialBy: NamespacePartialBy<Public.ElementNode, 'name'>
   TokenizerState: NamespaceTokenizerState
   ConstructTreeNodeMap: NamespaceConstructTreeNodeMap
   ConstructTreeContext: NamespaceConstructTreeContext
-  ConstructTreeState: NamespaceConstructTreeState
-  ConstructTreeHandler: NamespaceConstructTreeHandler
   TokenizeHandler: NamespaceTokenizeHandler
 }
 
 describe('public type exports', () => {
-  it('retains all existing root types as aliases of their owning definitions', () => {
+  it('exports root types from their owning definitions', () => {
     expectTypeOf<PublicTypes>().toEqualTypeOf<OwnedTypes>()
   })
 
-  it('preserves the complete AST compatibility namespace, including legacy diagnostics', () => {
-    expectTypeOf<LegacyNamespace>().toEqualTypeOf<OwnedNamespace>()
+  it('exports AST namespace types from their owning definitions', () => {
+    expectTypeOf<PublicNamespace>().toEqualTypeOf<OwnedNamespace>()
   })
 })

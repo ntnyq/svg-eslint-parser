@@ -166,7 +166,6 @@ export default defineSVGRule({
 #### Search & Traversal
 
 - `findNodesByType<T>(node, type)` - Find all nodes of a specific type
-- `findNodeByType<T>(node, type)` - Compatibility alias of `findNodesByType()`
 - `findFirstNodeByType<T>(node, type)` - Find first node of a specific type
 - `traverseAST(node, visitor)` - Visitor pattern traversal with enter/leave hooks
 - `walkAST(node, callback)` - Simple traversal with callback

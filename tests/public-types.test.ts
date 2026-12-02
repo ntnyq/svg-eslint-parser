@@ -25,7 +25,6 @@ describe('public diagnostic types', () => {
       ParseResult['warnings'][number]
     >().toEqualTypeOf<ParseDiagnostic>()
     expectTypeOf<AST.ParseDiagnostic>().toEqualTypeOf<ParseDiagnostic>()
-    expectTypeOf<AST.ParseError>().toEqualTypeOf<ParseDiagnostic>()
     expectTypeOf(diagnostic).not.toEqualTypeOf<ParseError>()
     expect(diagnostic).not.toBeInstanceOf(ParseError)
 

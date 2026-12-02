@@ -3,7 +3,6 @@ import * as api from '../src'
 import { cloneNode, cloneNodeWithParent } from '../src/ast/cloneNode'
 import {
   findFirstNodeByType,
-  findNodeByType,
   findNodesByType,
 } from '../src/ast/findNodesByType'
 import {
@@ -59,7 +58,6 @@ const ownedExports = {
   countNodes,
   filterNodes,
   findFirstNodeByType,
-  findNodeByType,
   findNodesByType,
   getNodeDepth,
   getParentChain,
@@ -94,7 +92,7 @@ const ownedExports = {
 }
 
 describe('public runtime exports', () => {
-  it('preserves the complete existing export surface without leaking new internals', () => {
+  it('exposes the expected runtime exports', () => {
     expect(Object.keys(api).sort()).toEqual([
       'CDATA_END',
       'CDATA_START',
@@ -125,7 +123,6 @@ describe('public runtime exports', () => {
       'defineSVGRule',
       'filterNodes',
       'findFirstNodeByType',
-      'findNodeByType',
       'findNodesByType',
       'getNodeDepth',
       'getParentChain',
@@ -147,25 +144,16 @@ describe('public runtime exports', () => {
     }
   })
 
-  it('keeps the singular node query as an identical alias of the plural query', () => {
-    expect(api.findNodeByType).toBe(api.findNodesByType)
-    expectTypeOf(api.findNodeByType).toEqualTypeOf(api.findNodesByType)
+  it('returns all matching nodes with their inferred types', () => {
     const { ast } = api.parseForESLint('<svg id="root"><g><path /></g></svg>')
     const elements = api.findNodesByType(ast, NodeTypes.Element)
-    const legacyElements = api.findNodeByType(ast, NodeTypes.Element)
 
     expectTypeOf(elements).toEqualTypeOf<ElementNode[]>()
-    expectTypeOf(legacyElements).toEqualTypeOf<ElementNode[]>()
     expect(elements.map(node => node.name)).toEqual(['svg', 'g', 'path'])
-    expect(legacyElements).toEqual(elements)
-    expect(
-      legacyElements.every((node, index) => node === elements[index]),
-    ).toBe(true)
     const keys = api.findNodesByType(ast, NodeTypes.AttributeKey)
 
     expectTypeOf(keys).toEqualTypeOf<AttributeKeyNode[]>()
     expect(keys.map(node => node.value)).toEqual(['id'])
-    expect(api.findNodeByType(ast, NodeTypes.Comment)).toEqual([])
     expect(api.findNodesByType(ast, NodeTypes.Comment)).toEqual([])
   })
 })

@@ -3,7 +3,6 @@
  * New internal code imports these symbols from their owning modules.
  */
 
-export { findNodeByType } from './ast/findNodesByType'
 export { SPECIAL_CHAR } from './tokenizer/specialChar'
 export { TokenizerContextTypes } from './tokenizer/tokenizerContextTypes'
 export { ConstructTreeContextTypes } from './treeBuilder/constructTreeContextTypes'
@@ -23,25 +22,10 @@ export {
 } from './syntax/constants'
 export type { ParseResult } from './parser/types'
 export type { ErrorContext } from './diagnostics/types'
+export type { PartialBy } from './treeBuilder/contextualNode'
 export type { TokenizerState } from './tokenizer/tokenizerState'
 export type { TokenizeHandler } from './tokenizer/tokenizerContextHandler'
 export type {
   ConstructTreeContext,
   ConstructTreeNodeMap,
 } from './treeBuilder/constructTreeState'
-export type {
-  AnyContextualNode,
-  ConstructTreeHandler,
-  ConstructTreeState,
-  ContextualAttributeNode,
-  ContextualCDATANode,
-  ContextualCommentNode,
-  ContextualDoctypeAttributeNode,
-  ContextualDoctypeNode,
-  ContextualDocumentNode,
-  ContextualElementNode,
-  ContextualNode,
-  ContextualXMLDeclarationAttributeNode,
-  ContextualXMLDeclarationNode,
-  PartialBy,
-} from './compat/treeBuilderTypes'

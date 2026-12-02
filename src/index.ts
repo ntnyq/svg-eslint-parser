@@ -50,7 +50,6 @@ export {
   COMMENT_END,
   COMMENT_START,
   ConstructTreeContextTypes,
-  findNodeByType,
   PROCESSING_INSTRUCTION_END,
   RE_CLOSE_TAG_NAME,
   RE_INCOMPLETE_CLOSING_TAG,
@@ -67,6 +66,16 @@ export type { Options } from './parser/types'
 
 export type { ParseDiagnostic } from './diagnostics/types'
 
+// Compatibility exports remain explicit so internal additions stay private.
+export type {
+  ConstructTreeContext,
+  ConstructTreeNodeMap,
+  ErrorContext,
+  ParseResult,
+  PartialBy,
+  TokenizeHandler,
+  TokenizerState,
+} from './compat'
 export type {
   ParseForESLintResult,
   SVGNodeMap,
@@ -78,29 +87,6 @@ export type {
   SVGRuleNodeType,
   SVGSourceCode,
 } from './eslint/types'
-// Compatibility exports remain explicit so internal additions stay private.
-export type {
-  AnyContextualNode,
-  ConstructTreeContext,
-  ConstructTreeHandler,
-  ConstructTreeNodeMap,
-  ConstructTreeState,
-  ContextualAttributeNode,
-  ContextualCDATANode,
-  ContextualCommentNode,
-  ContextualDoctypeAttributeNode,
-  ContextualDoctypeNode,
-  ContextualDocumentNode,
-  ContextualElementNode,
-  ContextualNode,
-  ContextualXMLDeclarationAttributeNode,
-  ContextualXMLDeclarationNode,
-  ErrorContext,
-  ParseResult,
-  PartialBy,
-  TokenizeHandler,
-  TokenizerState,
-} from './compat'
 
 export type {
   AnyNode,

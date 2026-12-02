@@ -49,11 +49,6 @@ export function findNodesByType<Type extends NodeTypes>(
 }
 
 /**
- * Compatibility alias for the plural node query.
- */
-export { findNodesByType as findNodeByType }
-
-/**
  * Find the first node of the requested type in depth-first preorder.
  *
  * @param node - Root node to search from

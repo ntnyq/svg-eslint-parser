@@ -51,12 +51,6 @@ export interface ParseDiagnostic {
 }
 
 /**
- * @deprecated Use ParseDiagnostic for diagnostic objects. The package-level
- * ParseError export is the thrown SyntaxError subclass.
- */
-export type ParseError = ParseDiagnostic
-
-/**
  * Collector interface used while building parser diagnostics.
  */
 export interface ErrorContext {
