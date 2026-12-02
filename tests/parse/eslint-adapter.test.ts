@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NodeTypes, parse, parseForESLint, VisitorKeys } from '../../src'
-import * as core from '../../src/parser/parseSource'
+import * as core from '../../src/parser/parseWithDiagnostics'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -10,15 +10,17 @@ describe('ESLint adapter', () => {
   it('wraps the core document and exposes comments without mutating core tokens', () => {
     const source =
       '<!-- before -->\n<svg><!-- inner --><g/></svg><!-- after -->'
-    const raw = core.parseSource(source)
+    const raw = core.parseWithDiagnostics(source)
     const rawTypes = raw.tokens.map(token => token.type)
 
     Object.freeze(raw.tokens)
-    const parseSource = vi.spyOn(core, 'parseSource').mockReturnValue(raw)
+    const parseWithDiagnostics = vi
+      .spyOn(core, 'parseWithDiagnostics')
+      .mockReturnValue(raw)
 
     const result = parseForESLint(source)
 
-    expect(parseSource).toHaveBeenCalledExactlyOnceWith(source)
+    expect(parseWithDiagnostics).toHaveBeenCalledExactlyOnceWith(source)
     expect(result.ast.type).toBe(NodeTypes.Program)
     expect(result.ast.body).toEqual([])
     expect(result.ast.document).toBe(raw.ast)

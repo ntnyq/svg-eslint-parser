@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { parse, ParseError } from '../src'
+import { parse, ParseError, ParseErrorType, parseWithDiagnostics } from '../src'
 
 vi.mock('../src/parser/parseForESLint', () => ({
   parseForESLint() {
@@ -8,6 +8,14 @@ vi.mock('../src/parser/parseForESLint', () => ({
 }))
 
 describe('document parser isolation', () => {
+  it('collects diagnostics independently of the ESLint adapter', () => {
+    const { errors } = parseWithDiagnostics('<svg>')
+
+    expect(errors.map(error => error.type)).toEqual([
+      ParseErrorType.UnclosedTag,
+    ])
+  })
+
   it('parses a document independently of the ESLint adapter', () => {
     expect(parse('<!-- comment --><svg a="1"/>')).toMatchObject({
       type: 'Document',

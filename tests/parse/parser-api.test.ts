@@ -1,7 +1,10 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
-import { NodeTypes } from '../../src/ast/nodeTypes'
-import { parseForESLint } from '../../src/parser/parseForESLint'
-import { parseSource } from '../../src/parser/parseSource'
+import {
+  NodeTypes,
+  ParseErrorType,
+  parseForESLint,
+  parseWithDiagnostics,
+} from '../../src'
 import type { CommentNode, ElementNode, TextNode } from '../../src/ast/types'
 
 describe('parser api', () => {
@@ -95,17 +98,47 @@ describe('parser api', () => {
     })
   })
 
-  describe('parseSource', () => {
+  describe('parseWithDiagnostics', () => {
+    it('returns recovered content, comment tokens, and ordered diagnostics', () => {
+      const source = '<svg><!-- note -->'
+      const { ast, errors, tokens, warnings } = parseWithDiagnostics(source)
+
+      expect(ast).toMatchObject({
+        type: NodeTypes.Document,
+        children: [
+          {
+            type: NodeTypes.Element,
+            name: 'svg',
+            children: [{ type: NodeTypes.Comment, content: ' note ' }],
+          },
+        ],
+      })
+      expect(tokens.map(token => token.value)).toEqual([
+        '<svg',
+        '>',
+        '<!--',
+        ' note ',
+        '-->',
+      ])
+      expect(errors).toEqual([
+        expect.objectContaining({
+          type: ParseErrorType.UnclosedTag,
+          range: [0, source.length],
+        }),
+      ])
+      expect(warnings).toEqual([])
+    })
+
     it('should return a parser result containing a Document node', () => {
       const source = '<div>Test</div>'
-      const result = parseSource(source)
+      const result = parseWithDiagnostics(source)
 
       expect(result.ast.type).toBe(NodeTypes.Document)
     })
 
     it('should include children', () => {
       const source = '<div>Test</div>'
-      const result = parseSource(source)
+      const result = parseWithDiagnostics(source)
 
       expect(Array.isArray(result.ast.children)).toBeTruthy()
       expect(result.ast.children.length).toBeGreaterThan(0)
@@ -113,7 +146,7 @@ describe('parser api', () => {
 
     it('should include range information', () => {
       const source = '<div>Test</div>'
-      const result = parseSource(source)
+      const result = parseWithDiagnostics(source)
 
       expect(result.ast.range).toBeDefined()
       expect(Array.isArray(result.ast.range)).toBeTruthy()
@@ -121,7 +154,7 @@ describe('parser api', () => {
 
     it('should include location information', () => {
       const source = '<div>Test</div>'
-      const result = parseSource(source)
+      const result = parseWithDiagnostics(source)
 
       expect(result.ast.loc).toBeDefined()
       expect(result.ast.loc.start.line).toBe(1)
@@ -130,7 +163,7 @@ describe('parser api', () => {
 
     it('should parse empty source', () => {
       const source = ''
-      const result = parseSource(source)
+      const result = parseWithDiagnostics(source)
 
       expect(result.ast.type).toBe(NodeTypes.Document)
       expect(result.ast.children).toHaveLength(0)
@@ -138,7 +171,7 @@ describe('parser api', () => {
 
     it('should parse multiple root elements', () => {
       const source = '<div></div><span></span>'
-      const result = parseSource(source)
+      const result = parseWithDiagnostics(source)
 
       expect(result.ast.children).toHaveLength(2)
     })
@@ -147,7 +180,7 @@ describe('parser api', () => {
   describe('range and Location accuracy', () => {
     it('should have correct start position', () => {
       const source = '<div>Test</div>'
-      const result = parseSource(source)
+      const result = parseWithDiagnostics(source)
 
       expect(result.ast.range[0]).toBe(0)
       expect(result.ast.loc.start.line).toBe(1)
@@ -156,7 +189,7 @@ describe('parser api', () => {
 
     it('should have correct end position', () => {
       const source = '<div>Test</div>'
-      const result = parseSource(source)
+      const result = parseWithDiagnostics(source)
 
       expect(result.ast.range[1]).toBe(source.length)
       expect(result.ast.loc.end.column).toBe(source.length)
@@ -164,7 +197,7 @@ describe('parser api', () => {
 
     it('should track positions correctly in multi-line', () => {
       const source = '<div>\n  <span>Test</span>\n</div>'
-      const result = parseSource(source)
+      const result = parseWithDiagnostics(source)
       const div = result.ast.children[0]
 
       expect(div.loc.start.line).toBe(1)
@@ -173,7 +206,7 @@ describe('parser api', () => {
 
     it('should track column positions correctly', () => {
       const source = '  <div>Test</div>'
-      const result = parseSource(source)
+      const result = parseWithDiagnostics(source)
       const text = result.ast.children[0] // First child is whitespace text
 
       // The div element starts at column 2
@@ -185,7 +218,7 @@ describe('parser api', () => {
   describe('node structure validation', () => {
     it('should have valid Tag node structure', () => {
       const source = '<div id="test">Content</div>'
-      const result = parseSource(source)
+      const result = parseWithDiagnostics(source)
       const div = result.ast.children[0] as ElementNode
 
       expect(div.type).toBe(NodeTypes.Element)
@@ -197,7 +230,7 @@ describe('parser api', () => {
 
     it('should have valid Attribute node structure', () => {
       const source = '<div id="test"></div>'
-      const result = parseSource(source)
+      const result = parseWithDiagnostics(source)
       const div = result.ast.children[0] as ElementNode
       const attr = div.attributes[0]
 
@@ -210,7 +243,7 @@ describe('parser api', () => {
 
     it('should have valid Comment node structure', () => {
       const source = '<!-- Comment -->'
-      const result = parseSource(source)
+      const result = parseWithDiagnostics(source)
       const comment = result.ast.children[0] as CommentNode
 
       expect(comment.type).toBe(NodeTypes.Comment)
@@ -219,7 +252,7 @@ describe('parser api', () => {
 
     it('should have valid Text node structure', () => {
       const source = '<div>Text content</div>'
-      const result = parseSource(source)
+      const result = parseWithDiagnostics(source)
       const div = result.ast.children[0] as ElementNode
       const text = div.children[0] as TextNode
 
@@ -255,13 +288,13 @@ describe('parser api', () => {
 
   describe('error handling', () => {
     it('should not throw on malformed input', () => {
-      expect(() => parseSource('<div')).not.toThrow()
-      expect(() => parseSource('<div></span>')).not.toThrow()
-      expect(() => parseSource('<<div>>')).not.toThrow()
+      expect(() => parseWithDiagnostics('<div')).not.toThrow()
+      expect(() => parseWithDiagnostics('<div></span>')).not.toThrow()
+      expect(() => parseWithDiagnostics('<<div>>')).not.toThrow()
     })
 
     it('should produce valid AST even with errors', () => {
-      const result = parseSource('<div')
+      const result = parseWithDiagnostics('<div')
 
       expect(result.ast.type).toBe(NodeTypes.Document)
       expect(result.ast.children).toBeDefined()

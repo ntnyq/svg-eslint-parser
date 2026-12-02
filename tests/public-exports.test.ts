@@ -22,6 +22,7 @@ import { defineSVGRule } from '../src/eslint/defineSVGRule'
 import { meta } from '../src/meta'
 import { parse } from '../src/parser/parse'
 import { parseForESLint } from '../src/parser/parseForESLint'
+import { parseWithDiagnostics } from '../src/parser/parseWithDiagnostics'
 import {
   CDATA_END,
   CDATA_START,
@@ -52,6 +53,7 @@ const ownedExports = {
   ParseError,
   parse,
   parseForESLint,
+  parseWithDiagnostics,
   defineSVGRule,
   cloneNode,
   cloneNodeWithParent,
@@ -132,6 +134,7 @@ describe('public runtime exports', () => {
       'name',
       'parse',
       'parseForESLint',
+      'parseWithDiagnostics',
       'traverseAST',
       'validateNode',
       'walkAST',

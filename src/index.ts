@@ -21,6 +21,7 @@ export { ParseError } from './diagnostics/parseError'
 export { defineSVGRule } from './eslint/defineSVGRule'
 
 export { parseForESLint } from './parser/parseForESLint'
+export { parseWithDiagnostics } from './parser/parseWithDiagnostics'
 
 export {
   DEPRECATED_SVG_ELEMENTS,
@@ -62,16 +63,15 @@ export {
   XML_DECLARATION_START,
 } from './compat'
 
-export type { Options } from './parser/types'
-
 export type { ParseDiagnostic } from './diagnostics/types'
+
+export type { Options, ParseResult } from './parser/types'
 
 // Compatibility exports remain explicit so internal additions stay private.
 export type {
   ConstructTreeContext,
   ConstructTreeNodeMap,
   ErrorContext,
-  ParseResult,
   PartialBy,
   TokenizeHandler,
   TokenizerState,

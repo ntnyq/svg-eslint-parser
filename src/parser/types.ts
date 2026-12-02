@@ -12,7 +12,7 @@ export interface Options {
   comment?: boolean
   /**
    * Continue parsing malformed source and return the recovered AST.
-   * Use `parseForESLint` to read the collected diagnostics.
+   * Use `parseWithDiagnostics` to read diagnostics alongside the document.
    *
    * @default false
    */
@@ -46,7 +46,7 @@ export interface Options {
 }
 
 /**
- * Internal parseSource result before strict-mode policy or ESLint adaptation.
+ * Document, tokenizer output, and diagnostics returned by `parseWithDiagnostics`.
  */
 export interface ParseResult {
   /**

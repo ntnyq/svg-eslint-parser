@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { NodeTypes, ParseErrorType, traverseAST } from '../../src'
-import { parseSource } from '../../src/parser/parseSource'
+import {
+  NodeTypes,
+  ParseErrorType,
+  parseWithDiagnostics,
+  traverseAST,
+} from '../../src'
 import type {
   CommentNode,
   DoctypeNode,
@@ -18,7 +22,7 @@ describe('unexpected end of input', () => {
   ])(
     'contains recovered declaration attributes in their parent span: %j',
     source => {
-      const { ast } = parseSource(source)
+      const { ast } = parseWithDiagnostics(source)
       const node = ast.children[0]
 
       expect(node.range).toEqual(ast.range)
@@ -37,7 +41,7 @@ describe('unexpected end of input', () => {
   it.each(['<svg a=', '<svg a="', '<svg a="unfinished'])(
     'includes consumed attribute syntax in the recovered attribute span: %j',
     source => {
-      const { ast } = parseSource(source)
+      const { ast } = parseWithDiagnostics(source)
       const element = ast.children[0] as ElementNode
 
       expect(element.attributes[0].range).toEqual([5, source.length])
@@ -46,7 +50,7 @@ describe('unexpected end of input', () => {
   )
   it('keeps an incomplete opening tag in the AST', () => {
     const source = '<svg'
-    const result = parseSource(source)
+    const result = parseWithDiagnostics(source)
     const element = result.ast.children[0] as ElementNode
 
     expect(element).toMatchObject({
@@ -65,7 +69,7 @@ describe('unexpected end of input', () => {
 
   it('keeps an incomplete closing tag as text', () => {
     const source = '</svg'
-    const result = parseSource(source)
+    const result = parseWithDiagnostics(source)
     const text = result.ast.children[0] as TextNode
 
     expect(text).toMatchObject({
@@ -82,7 +86,7 @@ describe('unexpected end of input', () => {
 
   it('keeps unterminated comment content and reports it', () => {
     const source = '<!-- unterminated'
-    const result = parseSource(source)
+    const result = parseWithDiagnostics(source)
     const comment = result.ast.children[0] as CommentNode
 
     expect(comment).toMatchObject({
@@ -103,7 +107,7 @@ describe('unexpected end of input', () => {
 
   it('keeps an unterminated attribute value and reports its quote', () => {
     const source = '<svg title="unterminated'
-    const result = parseSource(source)
+    const result = parseWithDiagnostics(source)
     const element = result.ast.children[0] as ElementNode
 
     expect(element.attributes[0].value?.value).toBe('unterminated')
@@ -120,7 +124,7 @@ describe('unexpected end of input', () => {
 
   it('reports an attribute assignment without a value', () => {
     const source = '<svg title='
-    const result = parseSource(source)
+    const result = parseWithDiagnostics(source)
     const element = result.ast.children[0] as ElementNode
 
     expect(element.attributes[0].key?.value).toBe('title')
@@ -137,7 +141,7 @@ describe('unexpected end of input', () => {
 
   it('reports an XML declaration without its closing delimiter', () => {
     const source = '<?xml version="1.0"'
-    const result = parseSource(source)
+    const result = parseWithDiagnostics(source)
     const declaration = result.ast.children[0] as XMLDeclarationNode
 
     expect(declaration.attributes[0].value?.value).toBe('1.0')
@@ -154,7 +158,7 @@ describe('unexpected end of input', () => {
 
   it('keeps an unterminated doctype value and reports its quote', () => {
     const source = '<!DOCTYPE svg PUBLIC "unterminated'
-    const result = parseSource(source)
+    const result = parseWithDiagnostics(source)
     const doctype = result.ast.children[0] as DoctypeNode
 
     expect(doctype.attributes.at(-1)?.value?.value).toBe('unterminated')

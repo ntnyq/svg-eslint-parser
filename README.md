@@ -136,8 +136,13 @@ quoted attributes with values.
 #### `parse(code: string, options?: Options)`
 
 Returns a Document node directly, using the same strict parsing and
-`errorRecovery` option as `parseForESLint()`. Use `parseForESLint()` when you also
-need diagnostics, tokens, or ESLint comments.
+`errorRecovery` option as `parseForESLint()`.
+
+#### `parseWithDiagnostics(source: string): ParseResult`
+
+Returns `{ ast, tokens, errors, warnings }`. It recovers from malformed SVG/XML
+and returns the Document AST, tokenizer output including comment tokens, and
+diagnostics in source order.
 
 ### ESLint Rule Authoring
 

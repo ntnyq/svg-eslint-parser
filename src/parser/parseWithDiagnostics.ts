@@ -5,12 +5,21 @@ import { validateDocument } from './validateDocument'
 import type { ParseResult } from './types'
 
 /**
- * Parse SVG source independently of ESLint. Always return the recovered
- * document, all source tokens, and diagnostics for callers to apply error policy.
- * @param source - SVG source code
- * @returns Direct parser result with document AST, tokens, and diagnostics
+ * Parse SVG/XML source and collect diagnostics, recovering from malformed input.
+ *
+ * @param source - SVG/XML source text.
+ * @returns Document AST, all source tokens including comments, and ordered diagnostics.
+ *
+ * @example
+ * ```ts
+ * import { parseWithDiagnostics } from 'svg-eslint-parser'
+ *
+ * const { ast, errors } = parseWithDiagnostics('<svg>')
+ * console.log(ast.type) // 'Document'
+ * console.log(errors[0]?.type) // 'UnclosedTag'
+ * ```
  */
-export function parseSource(source: string): ParseResult {
+export function parseWithDiagnostics(source: string): ParseResult {
   const { errors: tokenizerErrors, state, tokens } = tokenize(source)
   const {
     ast,

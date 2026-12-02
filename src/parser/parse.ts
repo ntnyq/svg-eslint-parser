@@ -1,5 +1,5 @@
 import { throwIfParseError } from './errorPolicy'
-import { parseSource } from './parseSource'
+import { parseWithDiagnostics } from './parseWithDiagnostics'
 import type { DocumentNode } from '../ast/types'
 import type { Options } from './types'
 
@@ -21,7 +21,7 @@ import type { Options } from './types'
  * ```
  */
 export function parse(source: string, options: Options = {}): DocumentNode {
-  const { ast, errors } = parseSource(source)
+  const { ast, errors } = parseWithDiagnostics(source)
 
   throwIfParseError(errors, options)
 

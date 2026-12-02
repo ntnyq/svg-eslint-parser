@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { parse, ParseError, ParseErrorType, parseForESLint } from '../../src'
-import { parseSource } from '../../src/parser/parseSource'
+import {
+  parse,
+  ParseError,
+  ParseErrorType,
+  parseForESLint,
+  parseWithDiagnostics,
+} from '../../src'
 
 describe('diagnostic ordering', () => {
   it('merges tokenizer, constructor, and validation errors in source order', () => {
     const source = '<svg a="1" a="2"><g><!-- unfinished'
-    const result = parseSource(source)
+    const result = parseWithDiagnostics(source)
     const expected = [
       [ParseErrorType.UnclosedTag, 0],
       [ParseErrorType.DuplicateAttribute, source.lastIndexOf('a=')],
@@ -22,7 +27,7 @@ describe('diagnostic ordering', () => {
   })
 
   it('keeps phase reporting order when diagnostics start at the same offset', () => {
-    const result = parseSource('<1svg')
+    const result = parseWithDiagnostics('<1svg')
 
     expect(result.errors.map(error => [error.type, error.range[0]])).toEqual([
       [ParseErrorType.UnexpectedToken, 0],
@@ -33,7 +38,7 @@ describe('diagnostic ordering', () => {
 
   it('orders validation errors across sibling elements and preserves EOF diagnostics', () => {
     const source = '<svg><a x/><b y/>'
-    const result = parseSource(source)
+    const result = parseWithDiagnostics(source)
 
     expect(result.errors.map(error => error.range[0])).toEqual([
       0,
@@ -41,7 +46,7 @@ describe('diagnostic ordering', () => {
       source.indexOf('y'),
     ])
     const incomplete = '<svg a='
-    const errors = parseSource(incomplete).errors
+    const errors = parseWithDiagnostics(incomplete).errors
 
     expect(errors.map(error => error.range[0])).toEqual([
       0,
@@ -58,7 +63,7 @@ describe('diagnostic ordering', () => {
     '%s throws the first ordered diagnostic with its original metadata',
     (_name, parseEntry) => {
       const source = '<svg>\n  <g a="1" a="2"><!-- unfinished'
-      const [first] = parseSource(source).errors
+      const [first] = parseWithDiagnostics(source).errors
       let thrown: unknown
 
       try {

@@ -343,6 +343,12 @@ type OwnedNamespace = {
 }
 
 describe('public type exports', () => {
+  it('exposes the document parser with its public diagnostics result', () => {
+    expectTypeOf<typeof Public.parseWithDiagnostics>().toEqualTypeOf<
+      (source: string) => Public.ParseResult
+    >()
+  })
+
   it('exports root types from their owning definitions', () => {
     expectTypeOf<PublicTypes>().toEqualTypeOf<OwnedTypes>()
   })

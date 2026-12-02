@@ -2,7 +2,8 @@
 
 ## Parser
 
-The main parser API is exposed through two functions:
+The parser exposes three entry points for ESLint integration, document parsing,
+and collecting diagnostics.
 
 ### parseForESLint()
 
@@ -83,8 +84,8 @@ column are 1-based; diagnostic `loc` uses 1-based lines and 0-based columns.
 Simple parsing function that returns the Document node directly (without ESLint wrapping).
 
 It uses the same strict behavior and `errorRecovery` option as `parseForESLint()`.
-It returns only the document; use `parseForESLint()` to inspect diagnostics.
-Both entry points share the document parsing pipeline and strict-mode policy.
+Use `parseWithDiagnostics()` to inspect diagnostics alongside the document.
+All three entry points share the document parsing pipeline.
 `parse()` returns that document directly; only `parseForESLint()` creates the
 ESLint `Program`, filters comment tokens, and collects ESLint comment metadata.
 
@@ -102,10 +103,35 @@ const document = parse('<svg><circle /></svg>')
 console.log(document.type) // 'Document'
 ```
 
+### parseWithDiagnostics()
+
+Returns the recovered `Document` AST, all tokenizer output including comment
+tokens, and the collected errors and warnings. Malformed input is reported in
+`errors` and parsing recovers wherever possible. Both diagnostic arrays use
+source order.
+
+```typescript
+import type { ParseResult } from 'svg-eslint-parser'
+
+function parseWithDiagnostics(source: string): ParseResult
+```
+
+```typescript
+import { parseWithDiagnostics } from 'svg-eslint-parser'
+
+const { ast, tokens, errors, warnings } =
+  parseWithDiagnostics('<svg><!-- note -->')
+
+console.log(ast.type) // 'Document'
+console.log(tokens.map(token => token.value)) // ['<svg', '>', '<!--', ' note ', '-->']
+console.log(errors[0]?.type) // 'UnclosedTag'
+console.log(warnings) // []
+```
+
 ### Options
 
-Both public parser functions accept `Options`. `errorRecovery` defaults to
-`false`; set it to `true` to return a recovered AST when parsing errors occur.
+`parse()` and `parseForESLint()` accept `Options`. Set `errorRecovery` to `true`
+to return a recovered AST when parsing errors occur. It defaults to `false`.
 
 The other accepted fields are `comment`, `eslintScopeManager`,
 `eslintVisitorKeys`, `filePath`, `loc`, `range`, and `tokens`. They are currently

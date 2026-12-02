@@ -3,7 +3,7 @@ import { traverse } from '../ast/traverse'
 import { visitorKeys } from '../ast/visitorKeys'
 import { TokenTypes } from '../tokenizer/tokenTypes'
 import { throwIfParseError } from './errorPolicy'
-import { parseSource } from './parseSource'
+import { parseWithDiagnostics } from './parseWithDiagnostics'
 import type { ESLintComment, Program } from '../ast/types'
 import type { ParseForESLintResult } from '../eslint/types'
 import type { Options } from './types'
@@ -29,7 +29,7 @@ export function parseForESLint(
   source: string,
   options: Options = {},
 ): ParseForESLintResult {
-  const { ast, errors, tokens, warnings } = parseSource(source)
+  const { ast, errors, tokens, warnings } = parseWithDiagnostics(source)
 
   throwIfParseError(errors, options)
 

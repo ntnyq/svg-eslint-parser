@@ -20,7 +20,6 @@ export {
   XML_DECLARATION_END,
   XML_DECLARATION_START,
 } from './syntax/constants'
-export type { ParseResult } from './parser/types'
 export type { ErrorContext } from './diagnostics/types'
 export type { PartialBy } from './treeBuilder/contextualNode'
 export type { TokenizerState } from './tokenizer/tokenizerState'
