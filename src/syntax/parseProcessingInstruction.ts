@@ -2,6 +2,9 @@ import { PROCESSING_INSTRUCTION_END } from './constants'
 
 /**
  * Extract the target and data from a processing instruction token.
+ *
+ * @param source - Raw processing-instruction token text beginning with `<?`.
+ * @returns The target name and instruction data with surrounding XML whitespace removed.
  */
 export function parseProcessingInstruction(source: string): {
   target: string

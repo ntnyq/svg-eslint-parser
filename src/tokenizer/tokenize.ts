@@ -73,6 +73,10 @@ const contextHandlers: Record<TokenizerContextTypes, TokenizeHandler> = {
 /**
  * Run tokenizer contexts, rejecting stalls, cursor jumps, and cycles while
  * reprocessing the same source character.
+ *
+ * @param state - Mutable tokenizer state with the source cursor and token sink.
+ * @param handlers - Handlers keyed by context. Defaults to the parser's built-in handlers.
+ * @throws {Error} If a handler is missing or violates cursor and context progress rules.
  */
 export function tokenizeChars(
   state: TokenizerState,
@@ -133,8 +137,9 @@ export function tokenizeChars(
 
 /**
  * Tokenize SVG source into parser tokens.
+ *
  * @param source - SVG source code
- * @returns Tokenizer state and emitted tokens
+ * @returns Emitted tokens, tokenizer diagnostics, and final tokenizer state.
  */
 export function tokenize(source: string): {
   errors: TokenizerState['errors']

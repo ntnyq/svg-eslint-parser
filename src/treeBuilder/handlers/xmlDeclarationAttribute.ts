@@ -66,5 +66,9 @@ const dispatchToken = createTokenDispatcher(
 
 /**
  * Construct an XML declaration attribute key and value transition.
+ *
+ * @param token - Token dispatched in this construction context.
+ * @param state - Construction state for the current token.
+ * @returns State for the next construction step.
  */
 export const construct = dispatchToken

@@ -35,6 +35,9 @@ function finishQuotedValue(state: TokenizerState) {
 
 /**
  * Tokenize a quoted element attribute value.
+ *
+ * @param chars - Decision buffer ending at the current source character.
+ * @param state - Mutable tokenizer state for this context.
  */
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   const quote =

@@ -7,6 +7,11 @@ import type {
 
 /**
  * Create a frame with a node valid for its context.
+ *
+ * @param type - Kind of construction context to create.
+ * @param node - Node associated with that context kind.
+ * @param parentRef - Enclosing frame, when one exists.
+ * @returns Frame binding the context kind to its node.
  */
 export function createContext<Kind extends ConstructTreeContextTypes>(
   type: Kind,
@@ -25,6 +30,10 @@ export function createContext<Kind extends ConstructTreeContextTypes>(
 
 /**
  * Consume exactly one token, optionally entering or leaving a context.
+ *
+ * @param state - State before consuming the current token.
+ * @param context - Frame to activate. Defaults to the current frame.
+ * @returns State with the selected frame and token index advanced by one.
  */
 export function consume(
   state: ConstructTreeState,
@@ -39,6 +48,10 @@ export function consume(
 
 /**
  * Reprocess the same token in another frame. Progress is checked by the driver.
+ *
+ * @param state - State for the token being reprocessed.
+ * @param context - Frame that will handle the same token next.
+ * @returns State with the new frame and the same token index.
  */
 export function reprocess(
   state: ConstructTreeState,
@@ -52,6 +65,11 @@ export function reprocess(
 
 /**
  * Restore an ancestor frame, rejecting attempts to leave the document context.
+ *
+ * @param state - State whose active frame is the starting point.
+ * @param levels - Number of frames to ascend. Defaults to `1`.
+ * @returns The frame at the requested level.
+ * @throws {Error} If the requested ancestor is above the root frame.
  */
 export function getParentContext(
   state: ConstructTreeState,

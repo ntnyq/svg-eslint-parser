@@ -104,6 +104,8 @@ function finalizeAttributeValue(
 
 /**
  * Flush a tokenizer context that reached the end of source unexpectedly.
+ *
+ * @param state - Tokenizer state to receive trailing tokens and EOF diagnostics.
  */
 export function finalizeTokenizer(state: TokenizerState) {
   const value = getPendingValue(state)

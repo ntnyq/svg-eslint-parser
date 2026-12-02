@@ -10,9 +10,20 @@ import type { Options } from './types'
 
 /**
  * Parse SVG source into an ESLint-compatible parser result.
- * @param source - SVG source code
- * @param options - Parser options, including error recovery
- * @returns ESLint parser result with visitor keys, services, tokens, and comments
+ *
+ * @param source - SVG/XML source text.
+ * @param options - Parser options. Strict parsing applies by default.
+ * @returns ESLint parser result with visitor keys, services, tokens, and comments.
+ * @throws {ParseError} The first parse error when recovery is disabled.
+ *
+ * @example
+ * ```ts
+ * import { parseForESLint } from 'svg-eslint-parser'
+ *
+ * const { ast, services } = parseForESLint('<svg>', { errorRecovery: true })
+ * console.log(ast.document.type) // 'Document'
+ * console.log(services.errors[0]?.type) // 'UnclosedTag'
+ * ```
  */
 export function parseForESLint(
   source: string,

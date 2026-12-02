@@ -13,6 +13,10 @@ type AttributeContext = Exclude<
 
 /**
  * Get the active attribute from its context's owning node.
+ *
+ * @param state - Construction state whose active node owns the attribute list.
+ * @returns The most recently added attribute for the active node.
+ * @throws {Error} If the active node has no attributes.
  */
 export function getLastAttribute<Kind extends AttributeContext>(
   state: ConstructTreeState<Kind>,

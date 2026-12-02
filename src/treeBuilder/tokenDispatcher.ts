@@ -17,13 +17,23 @@ export type TokenHandler<Kind extends ConstructTreeContextTypes> = (
  * Token cases within a single construction context.
  */
 export interface TokenHandlerConfig<Kind extends ConstructTreeContextTypes> {
+  /**
+   * Token kind or set of kinds handled by this case.
+   */
   tokenType: TokenTypes | ReadonlySet<TokenTypes>
+  /**
+   * Callback invoked when the token kind matches this case.
+   */
   handler: TokenHandler<Kind>
 }
 
 /**
- * Bind token handlers to one context, validating the dispatch boundary before
- * exposing its node to callbacks. Unhandled tokens must have an explicit fallback.
+ * Create a token dispatcher for one construction context.
+ *
+ * @param contextType - Context required when invoking the dispatcher.
+ * @param tokenHandlers - Cases checked in order against the current token kind.
+ * @param fallbackHandler - Callback for tokens outside the registered cases.
+ * @returns A context-tagged handler that throws for a mismatched context or an unhandled token.
  */
 export function createTokenDispatcher<Kind extends ConstructTreeContextTypes>(
   contextType: Kind,
@@ -69,6 +79,8 @@ export function createTokenDispatcher<Kind extends ConstructTreeContextTypes>(
 
 /**
  * Create an explicit token-consuming fallback.
+ *
+ * @returns A handler that advances the token index and keeps the active context.
  */
 export function createConsumeHandler<
   Kind extends ConstructTreeContextTypes,
@@ -78,6 +90,9 @@ export function createConsumeHandler<
 
 /**
  * Run node updates before consuming exactly one token.
+ *
+ * @param updateNode - Mutation to apply to the active node before advancing.
+ * @returns A handler that runs the update and advances the token index.
  */
 export function createUpdateAndConsumeHandler<
   Kind extends ConstructTreeContextTypes,

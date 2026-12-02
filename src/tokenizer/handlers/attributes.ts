@@ -41,6 +41,9 @@ function startAttributeName(chars: CharsBuffer, state: TokenizerState) {
 
 /**
  * Tokenize whitespace, assignments, and attribute starts inside an open tag.
+ *
+ * @param chars - Decision buffer ending at the current source character.
+ * @param state - Mutable tokenizer state for this context.
  */
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   const value = chars.value()

@@ -81,6 +81,9 @@ export type ContextualDoctypeNode = ContextualNode<
   DoctypeNode,
   'attributes'
 > & {
+  /**
+   * Doctype arguments being collected in source order.
+   */
   attributes: ContextualDoctypeAttributeNode[]
 }
 
@@ -93,6 +96,9 @@ export type ContextualDocumentNode = Omit<
   ContextualNode<DocumentNode, never>,
   'children'
 > & {
+  /**
+   * Top-level nodes collected during construction.
+   */
   children: Array<
     | ContextualCDATANode
     | ContextualCommentNode
@@ -113,6 +119,9 @@ export type ContextualNode<T extends AnyNode, K extends keyof T> = PartialBy<
   T,
   K
 > & {
+  /**
+   * Reference to the owning node during construction, when available.
+   */
   parentRef?: any
 }
 
@@ -125,7 +134,13 @@ export type ContextualElementNode = ContextualNode<
   ElementNode,
   'attributes' | 'children' | 'name' | 'selfClosing'
 > & {
+  /**
+   * Element attributes being collected in source order.
+   */
   attributes: ContextualAttributeNode[]
+  /**
+   * Child nodes collected during element construction.
+   */
   children: Array<
     | ContextualCDATANode
     | ContextualCommentNode
@@ -153,6 +168,9 @@ export type ContextualXMLDeclarationNode = ContextualNode<
   XMLDeclarationNode,
   'attributes'
 > & {
+  /**
+   * XML declaration attributes being collected in source order.
+   */
   attributes: ContextualXMLDeclarationAttributeNode[]
 }
 
@@ -164,13 +182,37 @@ export type ContextualXMLDeclarationNode = ContextualNode<
 export type ConstructTreeState<
   Node extends AnyContextualNode = AnyContextualNode,
 > = {
+  /**
+   * Zero-based index of the next token to process.
+   */
   caretPosition: number
+  /**
+   * Node currently being built.
+   */
   currentNode: Node
+  /**
+   * Collector for construction errors and warnings.
+   */
   errorHandler: ErrorContext
+  /**
+   * Root document under construction.
+   */
   rootNode: DocumentNode
+  /**
+   * Current construction context and its temporary data.
+   */
   currentContext: {
+    /**
+     * Kind of construction context active for the current token.
+     */
     type: ConstructTreeContextTypes
+    /**
+     * Temporary items held by the current context.
+     */
     content?: any[]
+    /**
+     * Reference to the enclosing construction context, when available.
+     */
     parentRef?: any
   }
 }
@@ -181,6 +223,13 @@ export type ConstructTreeState<
  * their context-bound types from treeBuilder instead.
  */
 export interface ConstructTreeHandler {
+  /**
+   * Handle a token in the current construction context.
+   *
+   * @param token - Token at the current position.
+   * @param state - Mutable construction state.
+   * @returns State to use for the next construction step.
+   */
   construct: (
     token: AnyToken,
     state: ConstructTreeState<any>,

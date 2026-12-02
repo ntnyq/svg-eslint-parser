@@ -7,6 +7,9 @@ import type { TokenizerState } from '../tokenizerState'
 
 /**
  * Tokenize the closing delimiter of a doctype declaration.
+ *
+ * @param chars - Decision buffer ending at the current source character.
+ * @param state - Mutable tokenizer state for this context.
  */
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   if (state.accumulatedContent.length() === 0 && isWhitespace(chars.value())) {

@@ -11,11 +11,11 @@ export type AnyToken = Token<TokenTypes>
  */
 export interface Token<T extends TokenTypes> extends Locations {
   /**
-   * node type
+   * Discriminant identifying the token kind.
    */
   type: T
   /**
-   * token value
+   * Text represented by the token.
    */
   value: string
 }

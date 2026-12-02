@@ -8,6 +8,11 @@ const LINE_BREAK_CHARACTERS = new Set(['\n', '\u{2028}', '\u{2029}'])
 export class LineIndex {
   private readonly lineStarts: number[] = [0]
 
+  /**
+   * Index the line starts in a source string.
+   *
+   * @param source - Source text to index.
+   */
   public constructor(source: string) {
     for (let index = 0; index < source.length; index++) {
       const character = source[index]
@@ -26,6 +31,9 @@ export class LineIndex {
 
   /**
    * Resolve a character offset with a binary search over line starts.
+   *
+   * @param offset - Zero-based UTF-16 offset in the indexed source.
+   * @returns One-based line and zero-based column.
    */
   public getPosition(offset: number): Position {
     let low = 0

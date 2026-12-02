@@ -5,10 +5,15 @@ import type { Chars } from './chars'
  * Mutable buffer used by tokenizer handlers while deciding token boundaries.
  */
 export class CharsBuffer {
+  /**
+   * Buffered source chunks in insertion order.
+   */
   public charsBuffer: Chars[] = []
 
   /**
    * Append a character wrapper to the buffer.
+   *
+   * @param chars - Source characters to merge into the last buffered chunk.
    */
   public concat(chars: Chars) {
     const lastChunk = this.last()
@@ -22,6 +27,8 @@ export class CharsBuffer {
 
   /**
    * Append another buffer without merging its entries.
+   *
+   * @param buffer - Buffer whose entries to append.
    */
   public concatBuffer(buffer: CharsBuffer) {
     this.charsBuffer.push(...buffer.charsBuffer)
@@ -51,14 +58,14 @@ export class CharsBuffer {
   }
 
   /**
-   * Get the last buffered character wrapper.
+   * Get the last buffered character wrapper, or `undefined` if empty.
    */
   public last(): Chars {
     return last(this.charsBuffer)
   }
 
   /**
-   * Get the first buffered character wrapper.
+   * Get the first buffered character wrapper, or `undefined` if empty.
    */
   public first(): Chars {
     return first(this.charsBuffer)
@@ -79,7 +86,9 @@ export class CharsBuffer {
   }
 
   /**
-   * Replace this buffer with a copy of another buffer.
+   * Replace this buffer's entries with a shallow copy of another buffer's entries.
+   *
+   * @param other - Buffer whose entries to copy.
    */
   public replace(other: CharsBuffer) {
     this.charsBuffer = [...other.charsBuffer]

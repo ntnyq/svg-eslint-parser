@@ -37,6 +37,9 @@ function parseCDATAClose(state: TokenizerState) {
 
 /**
  * Tokenize raw CDATA content until its closing delimiter.
+ *
+ * @param chars - Decision buffer ending at the current source character.
+ * @param state - Mutable tokenizer state for this context.
  */
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   const value = chars.value()

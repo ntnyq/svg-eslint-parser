@@ -98,5 +98,9 @@ const dispatchToken = createTokenDispatcher(
 
 /**
  * Construct an element node after its opening tag has started.
+ *
+ * @param token - Token dispatched in this construction context.
+ * @param state - Construction state for the current token.
+ * @returns State for the next construction step.
  */
 export const construct = dispatchToken

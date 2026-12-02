@@ -90,7 +90,9 @@ function reportUnclosedNodes(state: ConstructTreeState) {
 
 /**
  * Build the document AST from tokenizer output.
+ *
  * @param tokens - Tokens produced from SVG source
+ * @param source - Original SVG/XML text used to set the document range and location.
  * @returns Constructed AST, final constructor state, and recoverable diagnostics
  */
 export function constructTree(tokens: AnyToken[], source: string) {

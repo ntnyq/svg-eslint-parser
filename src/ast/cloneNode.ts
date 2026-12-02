@@ -60,8 +60,9 @@ export function cloneNode<T extends AnyNode>(node: T): T {
 
 /**
  * Deep clone a node and rebuild parentRef links only between AST nodes.
+ *
  * @param node - Node to clone
- * @param parent - Parent node for the cloned node
+ * @param parent - Parent to attach to the cloned root, if supplied.
  * @returns Cloned node with parent references
  */
 export function cloneNodeWithParent<T extends AnyNode>(

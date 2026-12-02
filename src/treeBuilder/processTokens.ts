@@ -11,12 +11,23 @@ import type {
  * the driver so missing contexts produce a descriptive invariant failure.
  */
 export type ConstructTreeHandlers = {
-  [Kind in ConstructTreeContextTypes]: { construct: ConstructTreeHandler<Kind> }
+  [Kind in ConstructTreeContextTypes]: {
+    /**
+     * Handler registered for this construction context.
+     */
+    construct: ConstructTreeHandler<Kind>
+  }
 }
 
 /**
  * Run construction handlers until every token is consumed. Reprocessing must
  * change context, may not revisit a frame, and consumption advances by one.
+ *
+ * @param tokens - Token stream in source order.
+ * @param initialState - Starting context and token index.
+ * @param handlers - Construction handlers keyed by context.
+ * @returns Construction state after the last token is consumed.
+ * @throws {Error} If a handler is missing or violates token or context progress rules.
  */
 export function processTokens(
   tokens: AnyToken[],

@@ -52,6 +52,9 @@ function startUnquotedValue(state: TokenizerState) {
 
 /**
  * Tokenize doctype attributes and the doctype close transition.
+ *
+ * @param chars - Decision buffer ending at the current source character.
+ * @param state - Mutable tokenizer state for this context.
  */
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   const value = chars.value()

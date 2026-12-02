@@ -261,5 +261,9 @@ const dispatchToken = createTokenDispatcher(
 
 /**
  * Construct document or element children from content tokens.
+ *
+ * @param token - Token dispatched in this construction context.
+ * @param state - Construction state for the current token.
+ * @returns State for the next construction step.
  */
 export const construct = dispatchToken

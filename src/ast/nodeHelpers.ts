@@ -90,8 +90,9 @@ export function mapNodes(
 }
 
 /**
- * Get all parent nodes from a node up to the root
- * @param node - Starting node
+ * Get all parent nodes from a node up to the root.
+ *
+ * @param node - Starting node whose `parentRef` or ESLint `parent` links lead to its ancestors.
  * @returns Array of parent nodes (from immediate parent to root)
  */
 export function getParentChain(node: any): AnyNode[] {
@@ -107,8 +108,9 @@ export function getParentChain(node: any): AnyNode[] {
 }
 
 /**
- * Get the depth of a node in the AST (distance from root)
- * @param node - Node to measure
+ * Get the depth of a node in the AST (distance from root).
+ *
+ * @param node - Node with `parentRef` or ESLint `parent` links to its ancestors.
  * @returns Depth level (root = 0)
  */
 export function getNodeDepth(node: any): number {

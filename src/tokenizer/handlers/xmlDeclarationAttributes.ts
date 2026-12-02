@@ -53,6 +53,9 @@ function startAttributeName(state: TokenizerState) {
 
 /**
  * Tokenize XML declaration attributes and the declaration close transition.
+ *
+ * @param chars - Decision buffer ending at the current source character.
+ * @param state - Mutable tokenizer state for this context.
  */
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   const value = chars.value()

@@ -1,35 +1,35 @@
 /**
- * svg comment start
+ * Opening delimiter for an XML comment.
  */
 export const COMMENT_START = '<!--'
 
 /**
- * svg comment end
+ * Closing delimiter for an XML comment.
  */
 export const COMMENT_END = '-->'
 
 /**
- * CDATA section start
+ * Opening delimiter for a CDATA section.
  */
 export const CDATA_START = '<![CDATA['
 
 /**
- * CDATA section end
+ * Closing delimiter for a CDATA section.
  */
 export const CDATA_END = ']]>'
 
 /**
- * xml declaration start
+ * Opening marker for an XML declaration.
  */
 export const XML_DECLARATION_START = '<?xml'
 
 /**
- * xml declaration end
+ * Closing delimiter for an XML declaration.
  */
 export const XML_DECLARATION_END = '?>'
 
 /**
- * processing instruction end
+ * Closing delimiter for an XML processing instruction.
  */
 export const PROCESSING_INSTRUCTION_END = '?>'
 
@@ -60,17 +60,18 @@ export const RE_OPEN_TAG_START = new RegExp(
 )
 
 /**
- * regexp for open tag name
+ * Capture the tag name from opening-tag-start token text as `tagName`.
  */
 export const RE_OPEN_TAG_NAME = /^<(?<tagName>[^\t\n\r ]+)/u
 
 /**
- * regexp for close tag name
+ * Capture the text between `</` and `>` as `tagName`.
  */
 export const RE_CLOSE_TAG_NAME = /^<\/(?<tagName>.*)>$/su
 
 /**
- * regexp for incomplete closing tag
+ * Match trailing text that starts a closing tag and is missing its final `>`.
+ *
  * @regex101 https://regex101.com/?regex=%3C%5C%2F%5B%5E%3E%5D%2B%24&flags=u&flavor=javascript
  */
 export const RE_INCOMPLETE_CLOSING_TAG = /<\/[^>]+$/u

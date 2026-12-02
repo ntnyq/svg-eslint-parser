@@ -14,20 +14,65 @@ import type {
  * or an element; attributes continue to operate on their owning declaration.
  */
 export interface ConstructTreeNodeMap {
+  /**
+   * Element that owns the current attribute.
+   */
   Attribute: ContextualElementNode
+  /**
+   * Element whose attribute list is being built.
+   */
   Attributes: ContextualElementNode
+  /**
+   * Element that owns the attribute receiving a value.
+   */
   AttributeValue: ContextualElementNode
+  /**
+   * CDATA section whose text is being read.
+   */
   CDATA: ContextualCDATANode
+  /**
+   * Comment whose content is being read.
+   */
   Comment: ContextualCommentNode
+  /**
+   * Doctype declaration being built.
+   */
   Doctype: ContextualDoctypeNode
+  /**
+   * Doctype that owns the current argument.
+   */
   DoctypeAttribute: ContextualDoctypeNode
+  /**
+   * Doctype whose argument list is being built.
+   */
   DoctypeAttributes: ContextualDoctypeNode
+  /**
+   * Element whose tag delimiters are being processed.
+   */
   Tag: ContextualElementNode
+  /**
+   * Document or element that receives child nodes.
+   */
   TagContent: ContextualDocumentNode | ContextualElementNode
+  /**
+   * Element receiving its tag name.
+   */
   TagName: ContextualElementNode
+  /**
+   * XML declaration being built.
+   */
   XMLDeclaration: ContextualXMLDeclarationNode
+  /**
+   * Declaration that owns the current attribute.
+   */
   XMLDeclarationAttribute: ContextualXMLDeclarationNode
+  /**
+   * Declaration whose attribute list is being built.
+   */
   XMLDeclarationAttributes: ContextualXMLDeclarationNode
+  /**
+   * Declaration that owns the attribute receiving a value.
+   */
   XMLDeclarationAttributeValue: ContextualXMLDeclarationNode
 }
 
@@ -38,8 +83,17 @@ export type ConstructTreeContext<
   Kind extends ConstructTreeContextTypes = ConstructTreeContextTypes,
 > = {
   [Type in Kind]: {
+    /**
+     * Node being built or populated in this frame.
+     */
     readonly node: ConstructTreeNodeMap[Type]
+    /**
+     * Discriminant linking the frame to its permitted node type.
+     */
     readonly type: Type
+    /**
+     * Enclosing construction frame, if one exists.
+     */
     readonly parentRef?: ConstructTreeContext
   }
 }[Kind]
@@ -52,11 +106,19 @@ export interface ConstructTreeState<
   Kind extends ConstructTreeContextTypes = ConstructTreeContextTypes,
 > {
   /**
-   * Zero-based index of the next token to process, retained under its legacy name.
-   * This counts tokens, not source characters.
+   * Zero-based index of the next token to process.
    */
   readonly caretPosition: number
+  /**
+   * Active stack frame and the node it owns.
+   */
   readonly currentContext: ConstructTreeContext<Kind>
+  /**
+   * Collector for construction errors and warnings.
+   */
   readonly errorHandler: ErrorContext
+  /**
+   * Document node shared by all construction frames.
+   */
   readonly rootNode: ContextualDocumentNode
 }

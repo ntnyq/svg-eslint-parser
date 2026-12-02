@@ -6,26 +6,42 @@ import type { AnyToken } from '../tokenizer/token'
  * Parser options accepted by direct and ESLint parse entry points.
  */
 export interface Options {
+  /**
+   * ESLint compatibility flag. The ESLint result always includes comments.
+   */
   comment?: boolean
   /**
-   * Return a recovered AST and diagnostics instead of throwing the first
-   * parser error.
+   * Continue parsing malformed source and return the recovered AST.
+   * Use `parseForESLint` to read the collected diagnostics.
+   *
    * @default false
    */
   errorRecovery?: boolean
   /**
-   * eslint features
+   * ESLint compatibility flag. The ESLint result always uses a null scope manager.
    */
   eslintScopeManager?: boolean
+  /**
+   * ESLint compatibility flag. The ESLint result always includes visitor keys.
+   */
   eslintVisitorKeys?: boolean
 
+  /**
+   * Source path supplied by ESLint for compatibility.
+   */
   filePath?: string
   /**
-   * required for eslint parse
+   * ESLint compatibility flag. Nodes and tokens always include source locations.
    */
   loc?: boolean
 
+  /**
+   * ESLint compatibility flag. Nodes and tokens always include offset ranges.
+   */
   range?: boolean
+  /**
+   * ESLint compatibility flag. The ESLint result always includes tokens.
+   */
   tokens?: boolean
 }
 
@@ -33,8 +49,20 @@ export interface Options {
  * Internal parseSource result before strict-mode policy or ESLint adaptation.
  */
 export interface ParseResult {
+  /**
+   * Recovered document AST with construction parent links removed.
+   */
   ast: DocumentNode
+  /**
+   * Tokenizer, construction, and validation errors in source order.
+   */
   errors: ParseDiagnostic[]
+  /**
+   * All tokens emitted by the tokenizer, including comment tokens.
+   */
   tokens: AnyToken[]
+  /**
+   * Construction warnings in source order.
+   */
   warnings: ParseDiagnostic[]
 }

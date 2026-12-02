@@ -1,7 +1,8 @@
 import type { SourceLocation } from './types'
 
 /**
- * Create a shallow copy of a source location object
+ * Copy a source location and its start and end positions.
+ *
  * @param loc - Source location to clone
  * @returns Cloned location with new start and end objects
  */

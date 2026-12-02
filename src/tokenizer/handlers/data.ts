@@ -179,6 +179,9 @@ function parseProcessingInstructionOpen(state: TokenizerState) {
 
 /**
  * Tokenize top-level text and dispatch into markup-specific contexts.
+ *
+ * @param chars - Decision buffer ending at the current source character.
+ * @param state - Mutable tokenizer state for this context.
  */
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   const value = chars.value()
@@ -248,6 +251,8 @@ export function parse(chars: CharsBuffer, state: TokenizerState) {
 
 /**
  * Flush buffered text when the source ends in data context.
+ *
+ * @param state - Tokenizer state containing the pending text.
  */
 export function handleContentEnd(state: TokenizerState) {
   const textContent =

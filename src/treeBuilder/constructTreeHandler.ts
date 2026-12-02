@@ -8,5 +8,8 @@ import type { ConstructTreeState } from './constructTreeState'
 export type ConstructTreeHandler<
   Kind extends ConstructTreeContextTypes = ConstructTreeContextTypes,
 > = ((token: AnyToken, state: ConstructTreeState) => ConstructTreeState) & {
+  /**
+   * Context accepted by this handler's dispatcher.
+   */
   readonly contextType: Kind
 }

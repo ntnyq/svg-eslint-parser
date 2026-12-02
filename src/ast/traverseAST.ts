@@ -2,31 +2,60 @@ import { getChildNodes } from './getChildNodes'
 import type { AnyNode } from './types'
 
 /**
- * Visitor function for AST traversal
+ * Optional entry and exit hooks for depth-first AST traversal.
  */
 export type ASTVisitor = {
   /**
-   * Called when entering a node
-   * Return false to skip traversing children
+   * Called before visiting a node's children.
+   *
+   * @param node - Node being entered.
+   * @param parent - Parent of the node, or `null` at the root by default.
+   * @returns `false` to skip the children while still invoking the leave hook.
    */
   enter?: (node: AnyNode, parent: AnyNode | null) => void | boolean
   /**
-   * Called when leaving a node
+   * Called after visiting or skipping a node's children.
+   *
+   * @param node - Node being left.
+   * @param parent - Parent of the node, or `null` at the root by default.
    */
   leave?: (node: AnyNode, parent: AnyNode | null) => void
 }
 
 interface TraversalFrame {
+  /**
+   * AST node to visit.
+   */
   node: AnyNode
+  /**
+   * Parent passed to the visitor, or `null` at the root.
+   */
   parent: AnyNode | null
+  /**
+   * Whether this frame invokes the leave hook.
+   */
   leaving: boolean
 }
 
 /**
- * Traverse the AST with a visitor pattern
- * @param node - Root node to traverse from
- * @param visitor - Visitor object with enter/leave hooks
- * @param parent - Parent node (used internally)
+ * Traverse the AST depth-first with entry and exit hooks.
+ *
+ * @param node - Root of the traversal.
+ * @param visitor - Visitor object with entry and exit hooks.
+ * @param parent - Parent passed to the hooks for the starting node. Defaults to `null`.
+ *
+ * @example
+ * ```ts
+ * import { NodeTypes, parse, traverseAST } from 'svg-eslint-parser'
+ *
+ * traverseAST(parse('<svg><defs><path/></defs><rect/></svg>'), {
+ *   enter(node) {
+ *     if (node.type === NodeTypes.Element && node.name === 'defs') {
+ *       return false
+ *     }
+ *   },
+ * })
+ * ```
  */
 export function traverseAST(
   node: AnyNode,
@@ -69,9 +98,10 @@ export function traverseAST(
 }
 
 /**
- * Simple traversal function that calls a callback for each node
- * @param node - Root node to traverse from
- * @param callback - Function to call for each node
+ * Call a callback for each AST node in depth-first preorder.
+ *
+ * @param node - Root of the traversal.
+ * @param callback - Called with each node and its parent, starting at the root.
  */
 export function walkAST(
   node: AnyNode,

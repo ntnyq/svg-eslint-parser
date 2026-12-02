@@ -5,10 +5,20 @@ import type { AnyNode } from './types'
 type NodeOfType<Type extends NodeTypes> = Extract<AnyNode, { type: Type }>
 
 /**
- * Find all nodes of a specific type in the AST
+ * Find all nodes of the requested type in depth-first preorder.
+ *
  * @param node - Root node to search from
  * @param type - Node type to search for
  * @returns Array of matching nodes
+ *
+ * @example
+ * ```ts
+ * import { findNodesByType, NodeTypes, parse } from 'svg-eslint-parser'
+ *
+ * const document = parse('<svg><g/><path/></svg>')
+ * const names = findNodesByType(document, NodeTypes.Element).map(node => node.name)
+ * // ['svg', 'g', 'path']
+ * ```
  */
 export function findNodesByType<Type extends NodeTypes>(
   node: AnyNode,
@@ -44,10 +54,11 @@ export function findNodesByType<Type extends NodeTypes>(
 export { findNodesByType as findNodeByType }
 
 /**
- * Find the first node of a specific type in the AST
+ * Find the first node of the requested type in depth-first preorder.
+ *
  * @param node - Root node to search from
  * @param type - Node type to search for
- * @returns First matching node or undefined
+ * @returns First matching node, or `undefined` when there is no match.
  */
 export function findFirstNodeByType<Type extends NodeTypes>(
   node: AnyNode,

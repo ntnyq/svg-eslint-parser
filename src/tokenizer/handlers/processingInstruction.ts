@@ -24,6 +24,9 @@ function parseInstructionEnd(state: TokenizerState) {
 
 /**
  * Tokenize a processing instruction as an opaque XML construct.
+ *
+ * @param chars - Decision buffer ending at the current source character.
+ * @param state - Mutable tokenizer state for this context.
  */
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   const value = chars.value()

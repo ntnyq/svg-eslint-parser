@@ -25,6 +25,9 @@ function parseClosingCornerBrace(state: TokenizerState) {
 
 /**
  * Tokenize the end of an opening tag.
+ *
+ * @param chars - Decision buffer ending at the current source character.
+ * @param state - Mutable tokenizer state for this context.
  */
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   if (chars.value() === SPECIAL_CHAR.closingCorner) {

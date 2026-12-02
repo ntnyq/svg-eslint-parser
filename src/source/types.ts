@@ -2,7 +2,13 @@
  * AST node source range and location metadata.
  */
 export interface Locations {
+  /**
+   * Start and end line and column positions.
+   */
   loc: SourceLocation
+  /**
+   * Zero-based start and exclusive end offsets in the source.
+   */
   range: Range
 }
 
@@ -11,17 +17,17 @@ export interface Locations {
  */
 export interface Position {
   /**
-   * 0 based index (>= 0)
+   * Zero-based column measured in UTF-16 code units.
    */
   column: number
   /**
-   * 1 based index (>= 1)
+   * One-based line number.
    */
   line: number
 }
 
 /**
- * Character offset range in `[start, end]` form.
+ * Zero-based UTF-16 offsets in `[start, end]` form with an exclusive end.
  */
 export type Range = [number, number]
 
@@ -30,11 +36,11 @@ export type Range = [number, number]
  */
 export interface SourceLocation {
   /**
-   * end position of source
+   * Position immediately after the covered source.
    */
   end: Position
   /**
-   * start position of source
+   * Position of the first covered character.
    */
   start: Position
 }

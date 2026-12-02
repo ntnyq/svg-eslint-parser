@@ -593,6 +593,10 @@ function validateTokenSyntax(tokens: AnyToken[], errors: ParseDiagnostic[]) {
 
 /**
  * Validate document-level XML well-formedness after AST construction.
+ *
+ * @param document - Document AST produced by the tree builder.
+ * @param tokens - Original tokenizer output, including declaration delimiters.
+ * @returns Well-formedness diagnostics in source order.
  */
 export function validateDocument(
   document: DocumentNode,

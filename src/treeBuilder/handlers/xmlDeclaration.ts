@@ -27,5 +27,9 @@ const dispatchToken = createTokenDispatcher(
 
 /**
  * Construct an XML declaration node after its opening token.
+ *
+ * @param token - Token dispatched in this construction context.
+ * @param state - Construction state for the current token.
+ * @returns State for the next construction step.
  */
 export const construct = dispatchToken

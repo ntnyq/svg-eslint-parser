@@ -75,6 +75,9 @@ export type ContextualNode<T extends AnyNode, K extends keyof T> = PartialBy<
  * resolving the contextual document and element aliases.
  */
 interface ContextualParent {
+  /**
+   * Document or element that owns this node during construction.
+   */
   parentRef?: ContextualDocumentNode | ContextualElementNode
 }
 

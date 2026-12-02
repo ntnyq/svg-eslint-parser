@@ -23,6 +23,9 @@ function parseAttributeEnd(state: TokenizerState) {
 
 /**
  * Tokenize an unquoted doctype attribute value.
+ *
+ * @param chars - Decision buffer ending at the current source character.
+ * @param state - Mutable tokenizer state for this context.
  */
 export function parse(chars: CharsBuffer, state: TokenizerState) {
   const value = chars.value()

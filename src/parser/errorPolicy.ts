@@ -4,6 +4,10 @@ import type { Options } from './types'
 
 /**
  * Apply the shared strict/recovery policy to ordered parser diagnostics.
+ *
+ * @param errors - Parse errors in source order.
+ * @param options - Error recovery setting for the current parse.
+ * @throws {ParseError} The first parse error when recovery is disabled.
  */
 export function throwIfParseError(
   errors: readonly ParseDiagnostic[],
