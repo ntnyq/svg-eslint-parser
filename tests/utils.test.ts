@@ -15,6 +15,7 @@ import { traverseAST, walkAST } from '../src/ast/traverseAST'
 import { isNodeType, validateNode } from '../src/ast/validateNode'
 import { parseForESLint } from '../src/parser/parseForESLint'
 import { unindent } from './helpers/unindent'
+import type { AnyNode } from '../src'
 
 describe('ast utility functions', () => {
   const svgSource = unindent`
@@ -84,19 +85,76 @@ describe('ast utility functions', () => {
   })
 
   describe('validateNode', () => {
-    it('should validate correct nodes', () => {
-      const elements = findNodesByType(ast, NodeTypes.Element)
+    it('accepts nodes emitted by the parser', () => {
+      const { ast } = parseForESLint(
+        '<!DOCTYPE svg><!--comment--><svg empty="">text</svg>',
+      )
 
-      expect(validateNode(elements[0])).toBeTruthy()
+      walkAST(ast, node => {
+        expect(validateNode(node)).toBe(true)
+      })
     })
 
-    it('should validate document node', () => {
-      expect(validateNode(ast)).toBeTruthy()
+    it('accepts a recovered attribute with no value', () => {
+      const { ast } = parseForESLint('<svg disabled/>', {
+        errorRecovery: true,
+      })
+      const attribute = findFirstNodeByType(ast, NodeTypes.Attribute)
+
+      expect.assert(attribute)
+      expect(attribute.value).toBeUndefined()
+      expect(validateNode(attribute)).toBe(true)
     })
 
-    it('should reject invalid nodes', () => {
-      expect(validateNode({} as any)).toBeFalsy()
-      expect(validateNode({ type: 'invalid' } as any)).toBeFalsy()
+    it.each([
+      ['a null node', null],
+      ['a non-object node', 'svg'],
+      ['a missing type', { range: ast.range, loc: ast.loc }],
+      ['a missing range', { type: ast.type, loc: ast.loc }],
+      ['a missing location', { type: ast.type, range: ast.range }],
+      ['a non-array range', { ...ast, range: '0,1' }],
+      ['an incomplete range', { ...ast, range: [0] }],
+      ['a non-numeric start offset', { ...ast, range: ['0', 1] }],
+      ['a non-numeric end offset', { ...ast, range: [0, '1'] }],
+      ['a null location', { ...ast, loc: null }],
+      ['a missing start position', { ...ast, loc: { end: ast.loc.end } }],
+      ['a missing end position', { ...ast, loc: { start: ast.loc.start } }],
+      [
+        'a non-numeric start line',
+        { ...ast, loc: { ...ast.loc, start: { line: '1', column: 0 } } },
+      ],
+      [
+        'a non-numeric start column',
+        { ...ast, loc: { ...ast.loc, start: { line: 1, column: '0' } } },
+      ],
+      [
+        'a non-numeric end line',
+        { ...ast, loc: { ...ast.loc, end: { line: '1', column: 1 } } },
+      ],
+      [
+        'a non-numeric end column',
+        { ...ast, loc: { ...ast.loc, end: { line: 1, column: '1' } } },
+      ],
+    ])('rejects %s', (_description, node) => {
+      expect(validateNode(node as unknown as AnyNode)).toBe(false)
+    })
+
+    it.each([
+      [NodeTypes.Element, 'name', null],
+      [NodeTypes.Element, 'children', {}],
+      [NodeTypes.Element, 'attributes', {}],
+      [NodeTypes.Attribute, 'key', 'id'],
+      [NodeTypes.Attribute, 'value', 'circle'],
+      [NodeTypes.Text, 'value', 123],
+      [NodeTypes.Comment, 'content', 123],
+      [NodeTypes.Document, 'children', {}],
+      [NodeTypes.Doctype, 'attributes', {}],
+    ])('rejects malformed %s.%s', (type, field, value) => {
+      const node = { type, range: ast.range, loc: ast.loc, name: 'svg' }
+
+      expect(
+        validateNode({ ...node, [field]: value } as unknown as AnyNode),
+      ).toBe(false)
     })
   })
 
@@ -298,6 +356,7 @@ describe('ast utility functions', () => {
       expect(chain[2]).toBe(program.document)
       expect(chain[3]).toBe(program)
       expect(getParentChain(program)).toEqual([])
+      expect(getNodeDepth(path)).toBe(4)
     })
   })
 })

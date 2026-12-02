@@ -237,6 +237,98 @@ describe('XML well-formedness validation', () => {
     )
   })
 
+  it('reports malformed declaration attributes at their source spans', () => {
+    const source =
+      '<?xml version="1.0" version="2.0" standalone="maybe" encoding="9" extra="value"?><svg/>'
+    const errors = parseErrors(source)
+
+    expect(
+      errors.every(({ type }) => type === ParseErrorType.InvalidXMLDeclaration),
+    ).toBe(true)
+    expect(
+      errors.map(({ message, range }) => [message, source.slice(...range)]),
+    ).toEqual([
+      ['Duplicate XML declaration attribute "version".', 'version="2.0"'],
+      ['Unsupported XML version "2.0".', '2.0'],
+      ['The standalone declaration must be "yes" or "no".', 'maybe'],
+      ['XML declaration attribute "encoding" is out of order.', 'encoding="9"'],
+      ['Invalid XML encoding name "9".', '9'],
+      ['Unknown XML declaration attribute "extra".', 'extra="value"'],
+    ])
+  })
+
+  it.each(['version= ?>', '="1.0"?>'])(
+    'reports incomplete declaration attributes and keeps the SVG root in %j',
+    suffix => {
+      const source = `<?xml ${suffix}<svg/>`
+      const { ast, services } = parseForESLint(source, { errorRecovery: true })
+
+      expect(ast.document.children[1]).toMatchObject({
+        type: 'Element',
+        name: 'svg',
+        range: [source.indexOf('<svg'), source.length],
+      })
+      expect(services.errors).toContainEqual(
+        expect.objectContaining({
+          type: ParseErrorType.InvalidXMLDeclaration,
+          message: 'XML declaration attributes must have quoted values.',
+        }),
+      )
+    },
+  )
+
+  it('keeps a self-closing tag after an attribute assignment with no value', () => {
+    const source = '<svg title= />'
+    const { ast, services } = parseForESLint(source, { errorRecovery: true })
+
+    expect(ast.document.children[0]).toMatchObject({
+      name: 'svg',
+      selfClosing: true,
+      attributes: [{ key: { value: 'title' }, range: [5, 11] }],
+    })
+    expect(services.errors).toEqual([
+      expect.objectContaining({
+        type: ParseErrorType.InvalidAttribute,
+        message: 'Attribute "title" must have a value.',
+        range: [5, 11],
+      }),
+    ])
+  })
+
+  it.each([
+    [
+      '<?XML version="1.0"?><svg/>',
+      ParseErrorType.InvalidProcessingInstruction,
+      'Processing-instruction target "xml" is reserved.',
+      '<?XML version="1.0"?>',
+    ],
+    [
+      '<!DOCTYPE 1svg><svg/>',
+      ParseErrorType.InvalidDoctype,
+      'Invalid doctype root name "1svg".',
+      '1svg',
+    ],
+    [
+      '<svg><!DOCTYPE svg></svg>',
+      ParseErrorType.InvalidDoctype,
+      'The doctype declaration must appear before the root element.',
+      '<!DOCTYPE',
+    ],
+  ])(
+    'locates the invalid XML construct in %j',
+    (source, type, message, span) => {
+      const start = source.indexOf(span)
+
+      expect(parseErrors(source)).toContainEqual(
+        expect.objectContaining({
+          type,
+          message,
+          range: [start, start + span.length],
+        }),
+      )
+    },
+  )
+
   it('validates doctype placement, uniqueness, and root name', () => {
     const errors = parseErrors('<svg /><!DOCTYPE html><!DOCTYPE svg>')
 
