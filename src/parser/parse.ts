@@ -11,6 +11,8 @@ import type { Options } from './types'
  */
 export function parse(source: string, options: Options = {}): DocumentNode {
   const { ast, errors } = parseSource(source)
+
   throwIfParseError(errors, options)
+
   return ast
 }

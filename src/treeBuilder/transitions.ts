@@ -19,6 +19,7 @@ export function createContext<Kind extends ConstructTreeContextTypes>(
     node,
     parentRef,
   }
+
   return context as ConstructTreeContext<Kind>
 }
 
@@ -57,11 +58,14 @@ export function getParentContext(
   levels = 1,
 ): ConstructTreeContext {
   let context = state.currentContext
+
   for (let index = 0; index < levels; index++) {
     if (!context.parentRef) {
       throw new Error(`Cannot leave root construction context ${context.type}.`)
     }
+
     context = context.parentRef
   }
+
   return context
 }

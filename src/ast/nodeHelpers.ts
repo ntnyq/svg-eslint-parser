@@ -21,6 +21,7 @@ export function filterNodes(
       }
     },
   })
+
   return results
 }
 
@@ -50,10 +51,13 @@ export function mapNodes(
 
   while (stack.length > 0) {
     const frame = stack.pop()
+
     if (!frame) {
       continue
     }
+
     const mapped = mapper(frame.node)
+
     frame.replace(mapped)
     const keys = visitorKeys[mapped.type] ?? []
 
@@ -61,6 +65,7 @@ export function mapNodes(
       const key = keys[keyIndex]
       // Visitor keys identify only AST child slots on the discriminated union.
       const value = Reflect.get(mapped, key) as AnyNode | AnyNode[] | undefined
+
       if (Array.isArray(value)) {
         for (let index = value.length - 1; index >= 0; index--) {
           stack.push({

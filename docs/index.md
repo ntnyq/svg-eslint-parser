@@ -59,10 +59,11 @@ npm install svg-eslint-parser -D
 ```
 
 ```typescript
-import { parseForESLint, findNodesByType, NodeTypes } from 'svg-eslint-parser'
+import { findNodesByType, NodeTypes, parseForESLint } from 'svg-eslint-parser'
 
 const { ast } = parseForESLint('<svg><circle cx="50" /></svg>')
 const tags = findNodesByType(ast.document, NodeTypes.Element)
+
 console.log(`Found ${tags.length} tags`)
 ```
 

@@ -15,6 +15,7 @@ const props = defineProps<{
 
 const objectModel = computed(() => {
   const nodeType = getNodeType(props.value)
+
   return {
     nodeType,
     typeName: getTypeName(props.value, nodeType),

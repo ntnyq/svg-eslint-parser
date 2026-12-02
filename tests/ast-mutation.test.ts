@@ -17,10 +17,12 @@ describe('AST mapping', () => {
     const program = parseForESLint('<!-- comment --><svg a="1"><g/></svg>').ast
     const expected: AnyNode[] = []
     const visited: AnyNode[] = []
+
     walkAST(program, node => expected.push(node))
 
     const mapped = mapNodes(program, node => {
       visited.push(node)
+
       return node
     })
 
@@ -35,18 +37,21 @@ describe('AST mapping', () => {
     const visited: string[] = []
     const mapped = mapNodes(document, node => {
       visited.push(node.type)
+
       if (node.type === NodeTypes.Element && node.name === 'g') {
         return {
           ...node,
           name: 'path',
         }
       }
+
       if (node.type === NodeTypes.AttributeKey) {
         return {
           ...node,
           value: 'b',
         }
       }
+
       return node
     })
 
@@ -70,8 +75,10 @@ describe('AST mapping', () => {
     let visited = 0
     const mapped = mapNodes(document, node => {
       visited++
+
       return node
     })
+
     expect(mapped).toBe(document)
     expect(visited).toBe(3)
   })
@@ -83,14 +90,17 @@ describe('AST mapping', () => {
       if (node.type === NodeTypes.Element && node.name === 'g') {
         return replacement
       }
+
       if (node.type === NodeTypes.Text) {
         return {
           ...node,
           value: node.value.toUpperCase(),
         }
       }
+
       return node
     })
+
     expect(mapped).toMatchObject({
       children: [
         { children: [{ name: 'path', children: [{ value: 'NEW' }] }] },
@@ -106,6 +116,7 @@ describe('AST mapping', () => {
       loc: { start: { line: 1, column: 0 }, end: { line: 1, column: 0 } },
     } satisfies AnyNode
     const mapped = mapNodes(parse('<svg/>'), () => text)
+
     expect(mapped).toBe(text)
     expectTypeOf(mapped).toEqualTypeOf<AnyNode>()
   })
@@ -131,6 +142,7 @@ describe('AST cloning', () => {
     expect(cloned.tokens).toEqual(original.tokens)
     expect(cloned.tokens).not.toBe(original.tokens)
     const plain = cloneNode(cloned)
+
     expect(plain).toEqual(original)
     expect(() => JSON.stringify(plain)).not.toThrow()
     walkAST(original, node => expect('parentRef' in node).toBe(false))
@@ -141,6 +153,7 @@ describe('AST cloning', () => {
     const original = cloneNodeWithParent(parse('<svg><g/></svg>'))
     const cloned = cloneNodeWithParent(original, externalParent)
     const child = findFirstNodeByType(cloned, NodeTypes.Element)
+
     expect.assert(child)
     expect(getParentChain(child)).toEqual([cloned, externalParent])
     expect(getParentChain(child)[0]).not.toBe(original)
@@ -148,9 +161,11 @@ describe('AST cloning', () => {
 
   it('removes ESLint parent links without changing the input', () => {
     const original = parseForESLint('<svg a="1"/>').ast
+
     walkAST(original, (node, parent) => Reflect.set(node, 'parent', parent))
     const plain = cloneNode(original)
     const withParents = cloneNodeWithParent(original)
+
     walkAST(plain, node => {
       expect('parent' in node).toBe(false)
       expect('parentRef' in node).toBe(false)

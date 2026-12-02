@@ -12,6 +12,7 @@ describe('ESLint adapter', () => {
       '<!-- before -->\n<svg><!-- inner --><g/></svg><!-- after -->'
     const raw = core.parseSource(source)
     const rawTypes = raw.tokens.map(token => token.type)
+
     Object.freeze(raw.tokens)
     const parseSource = vi.spyOn(core, 'parseSource').mockReturnValue(raw)
 
@@ -54,6 +55,7 @@ describe('ESLint adapter', () => {
   ])('returns the same document through both entry points: %s', source => {
     const direct = parse(source, { errorRecovery: true })
     const adapted = parseForESLint(source, { errorRecovery: true })
+
     expect(direct).toEqual(adapted.ast.document)
     expect(direct.type).toBe(NodeTypes.Document)
     expect('tokens' in direct).toBe(false)
@@ -72,6 +74,7 @@ describe('ESLint adapter', () => {
     }
     const direct = parse(source, options)
     const adapted = parseForESLint(source, options)
+
     expect(direct).toEqual(adapted.ast.document)
     expect(adapted.ast.comments).toHaveLength(1)
     expect(adapted.ast.tokens.length).toBeGreaterThan(0)

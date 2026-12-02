@@ -66,9 +66,11 @@ const contextHandlers: ConstructTreeHandlers = {
 
 function reportUnclosedNodes(state: ConstructTreeState) {
   let context: ConstructTreeContext | undefined = state.currentContext
+
   while (context) {
     if (context.type === ConstructTreeContextTypes.Tag) {
       const node = context.node
+
       if (!node.selfClosing && !node.close) {
         node.range[1] = state.rootNode.range[1]
         node.loc.end = { ...state.rootNode.loc.end }
@@ -81,6 +83,7 @@ function reportUnclosedNodes(state: ConstructTreeState) {
         })
       }
     }
+
     context = context.parentRef
   }
 }
@@ -117,6 +120,7 @@ export function constructTree(tokens: AnyToken[], source: string) {
   }
 
   const finalState = processTokens(tokens, state, contextHandlers)
+
   reportUnclosedNodes(finalState)
 
   return {

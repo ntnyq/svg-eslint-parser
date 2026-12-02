@@ -35,6 +35,7 @@ const dispatchToken = createTokenDispatcher(
           ...createNodeFrom(token),
           type: NodeTypes.AttributeKey,
         }
+
         return consume(state)
       },
     },

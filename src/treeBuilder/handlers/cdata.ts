@@ -16,6 +16,7 @@ const dispatchToken = createTokenDispatcher(ConstructTreeContextTypes.CDATA, [
     handler(token, state) {
       state.currentContext.node.value = token.value
       updateNodeEnd(state.currentContext.node, token)
+
       return consume(state)
     },
   },
@@ -23,6 +24,7 @@ const dispatchToken = createTokenDispatcher(ConstructTreeContextTypes.CDATA, [
     tokenType: TokenTypes.CDATAClose,
     handler(token, state) {
       updateNodeEnd(state.currentContext.node, token)
+
       return consume(state, getParentContext(state))
     },
   },

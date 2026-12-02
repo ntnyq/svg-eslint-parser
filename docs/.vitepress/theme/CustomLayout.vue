@@ -17,6 +17,7 @@ function supportsViewTransition() {
 provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
   if (!supportsViewTransition()) {
     isDark.value = !isDark.value
+
     return
   }
 

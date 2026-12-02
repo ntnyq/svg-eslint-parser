@@ -26,6 +26,7 @@ describe('tree builder token dispatcher', () => {
       { tokenType, handler: (_, current) => consume(current) },
     ])
     const result = dispatcher(createToken(TokenTypes.OpenTagStart), state)
+
     expect(result.caretPosition).toBe(1)
     expect(state.caretPosition).toBe(0)
     expect(dispatcher.contextType).toBe(contextType)
@@ -37,6 +38,7 @@ describe('tree builder token dispatcher', () => {
       [],
       createConsumeHandler(),
     )
+
     expect(
       dispatcher(createToken(TokenTypes.CommentOpen), createState())
         .caretPosition,
@@ -45,6 +47,7 @@ describe('tree builder token dispatcher', () => {
 
   it('rejects unmatched tokens without a fallback', () => {
     const dispatcher = createTokenDispatcher(contextType, [])
+
     expect(() =>
       dispatcher(createToken(TokenTypes.CommentOpen), createState()),
     ).toThrow('Unhandled token CommentOpen')
@@ -65,6 +68,7 @@ describe('tree builder token dispatcher', () => {
       [],
       createConsumeHandler(),
     )
+
     expect(() => dispatcher(createToken(TokenTypes.Text), state)).toThrow(
       'Expected construction context TagContent, received Comment',
     )
@@ -84,6 +88,7 @@ describe('tree builder token dispatcher', () => {
       }),
     )
     const result = dispatcher(createToken(TokenTypes.Text), state)
+
     expect(result.caretPosition).toBe(1)
     expect(result.currentContext.node).toMatchObject({
       children: [{ value: 'added' }],

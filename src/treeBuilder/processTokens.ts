@@ -25,26 +25,33 @@ export function processTokens(
 ): ConstructTreeState {
   let state = initialState
   const visitedContexts = new Set<ConstructTreeContext>()
+
   while (state.caretPosition < tokens.length) {
     const tokenIndex = state.caretPosition
     const context = state.currentContext
+
     if (visitedContexts.has(context)) {
       throw new Error(
         `Construction context cycle at token ${tokenIndex} (${context.type}).`,
       )
     }
+
     visitedContexts.add(context)
     const handler = handlers[context.type]?.construct
+
     if (!handler) {
       throw new Error(`Missing construction handler for ${context.type}.`)
     }
+
     const next = handler(tokens[tokenIndex], state)
     const tokenAdvance = next.caretPosition - tokenIndex
+
     if (tokenAdvance !== 0 && tokenAdvance !== 1) {
       throw new Error(
         `Construction must consume exactly one token or reprocess it (${context.type}).`,
       )
     }
+
     if (
       tokenAdvance === 0 &&
       next.currentContext.type === context.type &&
@@ -54,10 +61,13 @@ export function processTokens(
         `Construction made no progress at token ${tokenIndex} (${context.type}).`,
       )
     }
+
     if (tokenAdvance === 1) {
       visitedContexts.clear()
     }
+
     state = next
   }
+
   return state
 }

@@ -30,6 +30,7 @@ export function createState(
   context?: ConstructTreeContext,
 ): ConstructTreeState {
   const rootNode = createDocument()
+
   return {
     caretPosition: 0,
     currentContext:

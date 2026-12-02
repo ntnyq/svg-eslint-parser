@@ -9,10 +9,12 @@ function handleClick(evt: MouseEvent) {
   evt.preventDefault()
   props.onClick?.()
 }
+
 function handleKeyDown(evt: KeyboardEvent) {
   if (evt.code !== 'Space') {
     return
   }
+
   evt.preventDefault?.()
   props.onClick?.()
 }

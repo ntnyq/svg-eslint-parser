@@ -81,32 +81,40 @@ export function tokenizeChars(
   > = contextHandlers,
 ) {
   const visitedContexts = new Set<TokenizerContextTypes>()
+
   while (!state.sourceCode.isEof()) {
     const sourceOffset = state.sourceCode.index()
     const context = state.currentContext
+
     if (visitedContexts.has(context)) {
       throw new Error(
         `Tokenizer context cycle at offset ${sourceOffset} (${context}).`,
       )
     }
+
     visitedContexts.add(context)
     const handler = handlers[context]
+
     if (!handler) {
       throw new Error(`Missing tokenizer handler for ${context}.`)
     }
+
     state.decisionBuffer.concat(state.sourceCode.current())
     handler.parse(state.decisionBuffer, state)
     const offsetAdvance = state.sourceCode.index() - sourceOffset
+
     if (offsetAdvance !== 0 && offsetAdvance !== 1) {
       throw new Error(
         `Tokenizer must consume exactly one character or reprocess it (${context}).`,
       )
     }
+
     if (offsetAdvance === 0 && state.currentContext === context) {
       throw new Error(
         `Tokenizer made no progress at offset ${sourceOffset} (${context}).`,
       )
     }
+
     if (offsetAdvance === 1) {
       visitedContexts.clear()
     }

@@ -23,6 +23,7 @@ describe('diagnostic ordering', () => {
 
   it('keeps phase reporting order when diagnostics start at the same offset', () => {
     const result = parseSource('<1svg')
+
     expect(result.errors.map(error => [error.type, error.range[0]])).toEqual([
       [ParseErrorType.UnexpectedToken, 0],
       [ParseErrorType.UnclosedTag, 0],
@@ -33,6 +34,7 @@ describe('diagnostic ordering', () => {
   it('orders validation errors across sibling elements and preserves EOF diagnostics', () => {
     const source = '<svg><a x/><b y/>'
     const result = parseSource(source)
+
     expect(result.errors.map(error => error.range[0])).toEqual([
       0,
       source.indexOf('x'),
@@ -40,6 +42,7 @@ describe('diagnostic ordering', () => {
     ])
     const incomplete = '<svg a='
     const errors = parseSource(incomplete).errors
+
     expect(errors.map(error => error.range[0])).toEqual([
       0,
       incomplete.indexOf('a'),
@@ -57,11 +60,13 @@ describe('diagnostic ordering', () => {
       const source = '<svg>\n  <g a="1" a="2"><!-- unfinished'
       const [first] = parseSource(source).errors
       let thrown: unknown
+
       try {
         parseEntry(source)
       } catch (error) {
         thrown = error
       }
+
       expect.assert(thrown instanceof ParseError)
       expect(thrown).toMatchObject({
         message: first.message,
@@ -82,11 +87,13 @@ describe('diagnostic ordering', () => {
     (_name, parseEntry) => {
       const source = '<svg>\n  <g></svg>'
       let thrown: unknown
+
       try {
         parseEntry(source, { errorRecovery: false })
       } catch (error) {
         thrown = error
       }
+
       expect.assert(thrown instanceof ParseError)
       expect(thrown).toMatchObject({
         code: ParseErrorType.UnclosedTag,

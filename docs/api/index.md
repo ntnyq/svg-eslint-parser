@@ -43,10 +43,12 @@ beyond SVG, and keeps entity references and DOCTYPE internal subsets as text.
 import { parseForESLint } from 'svg-eslint-parser'
 
 const result = parseForESLint('<svg><circle /></svg>')
+
 console.log(result.ast) // Program node with `document`
 console.log(result.services.errors) // [] for this valid source
 
 const recovered = parseForESLint('<svg', { errorRecovery: true })
+
 console.log(recovered.services.errors) // Diagnostics for the incomplete source
 ```
 
@@ -95,6 +97,7 @@ function parse(code: string, options?: Options): DocumentNode
 import { parse } from 'svg-eslint-parser'
 
 const document = parse('<svg><circle /></svg>')
+
 console.log(document.type) // 'Document'
 ```
 
@@ -125,20 +128,18 @@ All TypeScript types are exported from the main entry point:
 import type {
   // Node types
   AnyNode,
-  Program,
-  DocumentNode,
-  ElementNode,
-  AttributeNode,
-  TextNode,
-  CommentNode,
-  // ... and more
-
   // Utility types
   ASTVisitor,
+  AttributeNode,
+  CommentNode,
+  DocumentNode,
+  ElementNode,
   ParseDiagnostic,
-  SourceLocation,
-  Range,
+  // ... and more
 
+  Program,
+  Range,
+  SourceLocation,
   // ESLint rule-author types
   SVGNodeMap,
   SVGParserServices,
@@ -147,6 +148,7 @@ import type {
   SVGRuleModule,
   SVGRuleNodeMap,
   SVGSourceCode,
+  TextNode,
 } from 'svg-eslint-parser'
 ```
 
@@ -197,6 +199,7 @@ import type {
 
 function advance(state: ConstructTreeState<ContextualElementNode>) {
   state.caretPosition++
+
   return state.currentNode
 }
 ```

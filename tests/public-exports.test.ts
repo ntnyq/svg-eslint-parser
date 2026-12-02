@@ -153,6 +153,7 @@ describe('public runtime exports', () => {
     const { ast } = api.parseForESLint('<svg id="root"><g><path /></g></svg>')
     const elements = api.findNodesByType(ast, NodeTypes.Element)
     const legacyElements = api.findNodeByType(ast, NodeTypes.Element)
+
     expectTypeOf(elements).toEqualTypeOf<ElementNode[]>()
     expectTypeOf(legacyElements).toEqualTypeOf<ElementNode[]>()
     expect(elements.map(node => node.name)).toEqual(['svg', 'g', 'path'])
@@ -161,6 +162,7 @@ describe('public runtime exports', () => {
       legacyElements.every((node, index) => node === elements[index]),
     ).toBe(true)
     const keys = api.findNodesByType(ast, NodeTypes.AttributeKey)
+
     expectTypeOf(keys).toEqualTypeOf<AttributeKeyNode[]>()
     expect(keys.map(node => node.value)).toEqual(['id'])
     expect(api.findNodeByType(ast, NodeTypes.Comment)).toEqual([])

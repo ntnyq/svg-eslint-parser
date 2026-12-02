@@ -50,6 +50,7 @@ describe('construction state contracts', () => {
     source => {
       const { tokens } = tokenize(source)
       const { state } = constructTree(tokens, source)
+
       expectTypeOf(state.caretPosition).toEqualTypeOf<number>()
       expect(state.caretPosition).toBe(tokens.length)
     },
@@ -58,6 +59,7 @@ describe('construction state contracts', () => {
   it('binds context discriminants to their valid node types', () => {
     const comment = createContext(commentType, createComment())
     const document = createContext(rootType, createDocument())
+
     expectTypeOf(comment.node).toEqualTypeOf<ContextualCommentNode>()
     expectTypeOf(document.node).toEqualTypeOf<
       ContextualDocumentNode | ContextualElementNode
@@ -76,6 +78,7 @@ describe('construction state contracts', () => {
     const handler = createTokenDispatcher(commentType, [], (_token, state) =>
       consume(state),
     )
+
     expectTypeOf<typeof handler>().not.toExtend<
       ConstructTreeHandlers['TagContent']['construct']
     >()
@@ -85,6 +88,7 @@ describe('construction state contracts', () => {
   it('consumes one token while keeping the input state unchanged', () => {
     const state = createState()
     const next = consume(state)
+
     expect(next.caretPosition).toBe(1)
     expect(next.currentContext).toBe(state.currentContext)
     expect(state.caretPosition).toBe(0)
@@ -94,6 +98,7 @@ describe('construction state contracts', () => {
       // @ts-expect-error Context and node changes must use transitions.
       state.currentContext = createContext(commentType, createComment())
     }
+
     expectTypeOf(invalidMutation).returns.toBeVoid()
   })
 
@@ -106,6 +111,7 @@ describe('construction state contracts', () => {
     )
     const nested = reprocess(root, comment)
     const restored = reprocess(nested, getParentContext(nested))
+
     expect(restored.currentContext).toBe(root.currentContext)
     expect(restored.currentContext.node).toBe(root.rootNode)
     expect(restored.caretPosition).toBe(0)
@@ -129,6 +135,7 @@ describe('construction progress', () => {
     const construct = createTokenDispatcher(rootType, [], (_token, state) =>
       handler(state),
     )
+
     expect(() =>
       processTokens(tokens, createState(), { TagContent: { construct } }),
     ).toThrow('made no progress')
@@ -145,6 +152,7 @@ describe('construction progress', () => {
           caretPosition: state.caretPosition + advance,
         }),
       )
+
       expect(() =>
         processTokens(tokens, createState(), { TagContent: { construct } }),
       ).toThrow('consume exactly one token')
@@ -164,6 +172,7 @@ describe('construction progress', () => {
     const leave = createTokenDispatcher(commentType, [], (_token, state) =>
       reprocess(state, getParentContext(state)),
     )
+
     expect(() =>
       processTokens(tokens, root, {
         TagContent: { construct: enter },
@@ -189,6 +198,7 @@ describe('construction progress', () => {
       TagContent: { construct: enter },
       Comment: { construct: leave },
     })
+
     expect(result.caretPosition).toBe(2)
     expect(result.currentContext).toBe(root.currentContext)
   })
@@ -202,6 +212,7 @@ describe('construction progress', () => {
   it('recovers nested mismatches and attributes requiring repeated context transitions', () => {
     const source = '<svg a="1" b="2"><g><path></svg>'
     const result = parseForESLint(source, { errorRecovery: true })
+
     expect(result.ast.document.children[0]).toMatchObject({
       name: 'svg',
       attributes: [{ key: { value: 'a' } }, { key: { value: 'b' } }],
@@ -218,6 +229,7 @@ describe('construction progress', () => {
   it('retains typed source tokens without treating them as child nodes', () => {
     const result = parseForESLint('<!DOCTYPE svg><svg></svg>')
     const [doctype, element] = result.ast.document.children
+
     expect.assert(doctype.type === NodeTypes.Doctype)
     expect.assert(element.type === NodeTypes.Element)
     expectTypeOf(element.openStart).toEqualTypeOf<

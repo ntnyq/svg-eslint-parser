@@ -12,6 +12,7 @@ const emit = defineEmits<{
   mouseenter: [event: MouseEvent]
   mouseleave: [event: MouseEvent]
 }>()
+
 defineSlots<{
   default?: () => VNode[]
 }>()

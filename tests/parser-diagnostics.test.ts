@@ -23,6 +23,7 @@ describe('shared diagnostic ordering', () => {
     const second = createDiagnostic(2, 'second at offset')
     const input = Object.freeze([late, first, second])
     const sorted = sortDiagnostics(input)
+
     expect(sorted).toEqual([first, second, late])
     expect(sorted[0]).toBe(first)
     expect(input).toEqual([late, first, second])
@@ -36,6 +37,7 @@ describe('shared diagnostic ordering', () => {
     const earlyError = createDiagnostic(2, 'early error')
     const lateWarning = createDiagnostic(30, 'late warning')
     const earlyWarning = createDiagnostic(2, 'early warning')
+
     handler.addError(lateError)
     handler.addError(earlyError)
     handler.addWarning(lateWarning)

@@ -25,6 +25,7 @@ const dispatchToken = createTokenDispatcher(
           ...createNodeFrom(token),
           type: TokenTypes.DoctypeOpen,
         }
+
         return consume(state)
       },
     },
@@ -33,6 +34,7 @@ const dispatchToken = createTokenDispatcher(
       handler(token, state) {
         state.currentContext.node.internalSubset = token.value
         updateNodeEnd(state.currentContext.node, token)
+
         return consume(state)
       },
     },
@@ -44,6 +46,7 @@ const dispatchToken = createTokenDispatcher(
           type: TokenTypes.DoctypeClose,
         }
         updateNodeEnd(state.currentContext.node, token)
+
         return consume(state, getParentContext(state))
       },
     },

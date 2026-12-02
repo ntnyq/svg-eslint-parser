@@ -30,6 +30,7 @@ describe('ast utility functions', () => {
   describe('findNodesByType', () => {
     it('should find all nodes of a specific type', () => {
       const elements = findNodesByType(ast, NodeTypes.Element)
+
       expect(elements.length).toBeGreaterThan(0)
       expect(
         elements.every(node => node.type === NodeTypes.Element),
@@ -43,6 +44,7 @@ describe('ast utility functions', () => {
 
     it('should find text nodes', () => {
       const textNodes = findNodesByType(ast, NodeTypes.Text)
+
       expect(Array.isArray(textNodes)).toBeTruthy()
     })
 
@@ -60,6 +62,7 @@ describe('ast utility functions', () => {
 
     it('should return empty array for non-existent types', () => {
       const comments = findNodesByType(ast, NodeTypes.Comment)
+
       expect(comments).toStrictEqual([])
     })
   })
@@ -67,6 +70,7 @@ describe('ast utility functions', () => {
   describe('findFirstNodeByType', () => {
     it('should find the first node of a specific type', () => {
       const firstTag = findFirstNodeByType(ast, NodeTypes.Element)
+
       expect(firstTag).toBeDefined()
       expect(firstTag?.type).toBe(NodeTypes.Element)
       expect(firstTag?.name).toBe('svg')
@@ -74,6 +78,7 @@ describe('ast utility functions', () => {
 
     it('should return undefined for non-existent types', () => {
       const comment = findFirstNodeByType(ast, NodeTypes.Comment)
+
       expect(comment).toBeUndefined()
     })
   })
@@ -81,6 +86,7 @@ describe('ast utility functions', () => {
   describe('validateNode', () => {
     it('should validate correct nodes', () => {
       const elements = findNodesByType(ast, NodeTypes.Element)
+
       expect(validateNode(elements[0])).toBeTruthy()
     })
 
@@ -132,6 +138,7 @@ describe('ast utility functions', () => {
       traverseAST(ast, {
         enter(node) {
           visited.push(node.type)
+
           // Skip children of Tag nodes
           if (node.type === NodeTypes.Element) {
             return false
@@ -180,6 +187,7 @@ describe('ast utility functions', () => {
   describe('isNodeType', () => {
     it('should check node type correctly', () => {
       const elements = findNodesByType(ast, NodeTypes.Element)
+
       expect(isNodeType(elements[0], NodeTypes.Element)).toBeTruthy()
       expect(isNodeType(elements[0], NodeTypes.Text)).toBeFalsy()
     })
@@ -233,8 +241,10 @@ describe('ast utility functions', () => {
 
     it('should count single node', () => {
       const textNodes = findNodesByType(ast, NodeTypes.Text)
+
       expect(textNodes.length).toBeGreaterThan(0)
       const count = countNodes(textNodes[0])
+
       expect(count).toBe(1)
     })
   })
@@ -249,6 +259,7 @@ describe('ast utility functions', () => {
       const astWithParents = cloneNodeWithParent(ast)
       const elements = findNodesByType(astWithParents, NodeTypes.Element)
       const depths = elements.map(element => getNodeDepth(element))
+
       expect(depths.some(d => d > 0)).toBeTruthy()
     })
   })
@@ -256,6 +267,7 @@ describe('ast utility functions', () => {
   describe('getParentChain', () => {
     it('should return empty array for root', () => {
       const chain = getParentChain(ast)
+
       expect(chain).toStrictEqual([])
     })
 
@@ -265,6 +277,7 @@ describe('ast utility functions', () => {
       )
       const [svg, group, path] = findNodesByType(document, NodeTypes.Element)
       const chain = getParentChain(path)
+
       expect(chain).toHaveLength(3)
       expect(chain[0]).toBe(group)
       expect(chain[1]).toBe(svg)
@@ -274,9 +287,11 @@ describe('ast utility functions', () => {
 
     it('follows ESLint parent links through the document to the program', () => {
       const program = parseForESLint('<svg><g><path /></g></svg>').ast
+
       walkAST(program, (node, parent) => Reflect.set(node, 'parent', parent))
       const [svg, group, path] = findNodesByType(program, NodeTypes.Element)
       const chain = getParentChain(path)
+
       expect(chain).toHaveLength(4)
       expect(chain[0]).toBe(group)
       expect(chain[1]).toBe(svg)

@@ -25,6 +25,7 @@ const dispatchToken = createTokenDispatcher(
       tokenType: TokenTypes.XMLDeclarationClose,
       handler(token, state) {
         updateNodeEnd(state.currentContext.node, token)
+
         return consume(state, getParentContext(state, 2))
       },
     },
@@ -38,6 +39,7 @@ const dispatchToken = createTokenDispatcher(
           range: cloneRange(token.range),
           loc: cloneLocation(token.loc),
         })
+
         return reprocess(
           state,
           createContext(

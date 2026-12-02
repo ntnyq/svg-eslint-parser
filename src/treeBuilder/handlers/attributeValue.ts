@@ -28,11 +28,13 @@ const dispatchToken = createTokenDispatcher(
       tokenType: TokenTypes.AttributeValue,
       handler(token, state) {
         const attribute = getLastAttribute(state)
+
         attribute.value = {
           ...createNodeFrom(token),
           type: NodeTypes.AttributeValue,
         }
         updateNodeEnd(attribute, token)
+
         return consume(state)
       },
     },
@@ -40,14 +42,18 @@ const dispatchToken = createTokenDispatcher(
       tokenType: TokenTypes.AttributeValueWrapperStart,
       handler(token, state) {
         const attribute = getLastAttribute(state)
+
         if (token.value !== '"' && token.value !== "'") {
           throw new Error('Expected an attribute quote token.')
         }
+
         attribute.quoteChar = token.value
+
         if (!attribute.key) {
           attribute.range = cloneRange(token.range)
           attribute.loc = cloneLocation(token.loc)
         }
+
         return consume(state)
       },
     },
@@ -55,7 +61,9 @@ const dispatchToken = createTokenDispatcher(
       tokenType: TokenTypes.AttributeValueWrapperEnd,
       handler(token, state) {
         const attribute = getLastAttribute(state)
+
         updateNodeEnd(attribute, token)
+
         return consume(state)
       },
     },

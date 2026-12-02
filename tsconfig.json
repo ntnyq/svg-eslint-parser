@@ -23,6 +23,9 @@
     "./src/**/*.ts",
     "./tests/**/*.ts",
     "./scripts/**/*.ts",
+    "./docs/**/*.ts",
+    "./docs/.vitepress/**/*.ts",
+    "./docs/.vitepress/**/*.vue",
     "./*.config.ts"
   ]
 }

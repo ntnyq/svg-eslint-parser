@@ -44,6 +44,7 @@ export function usePlaygroundState() {
     if (!parseResult.value) {
       return ''
     }
+
     try {
       return JSON.stringify(parseResult.value, null, 2)
     } catch {
@@ -72,8 +73,10 @@ export function usePlaygroundState() {
 
   watchEffect(() => {
     const startTime = window.performance.now()
+
     selectedRange.value = undefined
     errorRange.value = undefined
+
     try {
       isParsing.value = true
 
@@ -83,9 +86,11 @@ export function usePlaygroundState() {
       parseError.value = undefined
     } catch (error) {
       parseResult.value = undefined
+
       if (error instanceof ParseError) {
         errorRange.value = [error.index, error.index + 1]
       }
+
       parseError.value =
         error instanceof ParseError
           ? `Line ${error.lineNumber}, column ${error.column}: ${error.message}`

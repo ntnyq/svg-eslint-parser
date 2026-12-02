@@ -32,6 +32,7 @@ const dispatchToken = createTokenDispatcher(
           range: cloneRange(token.range),
           loc: cloneLocation(token.loc),
         })
+
         return reprocess(
           state,
           createContext(

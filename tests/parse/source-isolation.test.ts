@@ -39,6 +39,7 @@ describe('source location isolation', () => {
         end: { line: 1, column: 0 },
       })
       const third = parse('', { errorRecovery: true })
+
       expect(third.range).toEqual([0, 0])
       expect(third.loc).toEqual(second.loc)
     } finally {

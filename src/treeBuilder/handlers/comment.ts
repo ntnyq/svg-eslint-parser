@@ -17,6 +17,7 @@ const dispatchToken = createTokenDispatcher(ConstructTreeContextTypes.Comment, [
       state.currentContext.node.content = token.value
       state.currentContext.node.value = token.value
       updateNodeEnd(state.currentContext.node, token)
+
       return consume(state)
     },
   },
@@ -24,6 +25,7 @@ const dispatchToken = createTokenDispatcher(ConstructTreeContextTypes.Comment, [
     tokenType: TokenTypes.CommentClose,
     handler(token, state) {
       updateNodeEnd(state.currentContext.node, token)
+
       return consume(state, getParentContext(state))
     },
   },

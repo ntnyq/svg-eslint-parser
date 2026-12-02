@@ -80,7 +80,7 @@ import { tokenize } from 'svg-eslint-parser/dist/tokenizer'
 
 ```typescript
 // Use public API utilities
-import { parseForESLint, findNodesByType, NodeTypes } from 'svg-eslint-parser'
+import { findNodesByType, NodeTypes, parseForESLint } from 'svg-eslint-parser'
 ```
 
 ### 3. Update AST Traversal
@@ -175,7 +175,7 @@ Use the new cloning utilities for safer node manipulation:
 **Before:**
 
 ```typescript
-const cloned = JSON.parse(JSON.stringify(node))
+const cloned = structuredClone(node)
 ```
 
 **After:**
@@ -196,6 +196,7 @@ If you implemented custom visitors, use the new `traverseAST()`:
 ```typescript
 function visit(node: any, callback: (node: any) => void) {
   callback(node)
+
   if (node.children) {
     node.children.forEach((child: any) => visit(child, callback))
   }
@@ -233,6 +234,7 @@ import { mapNodes, NodeTypes, parse } from 'svg-eslint-parser'
 
 const document = parse('<svg />')
 const mapped = mapNodes(document, node => node)
+
 if (mapped.type === NodeTypes.Document) {
   console.log(mapped.children)
 }
@@ -278,6 +280,7 @@ import { parseForESLint } from 'svg-eslint-parser'
 
 const fragment = '<circle /><rect />'
 const result = parseForESLint(fragment, { errorRecovery: true })
+
 console.log(result.services.errors)
 ```
 
@@ -296,7 +299,7 @@ the start of the closing tag that closes an ancestor.
 Easily find nodes by type:
 
 ```typescript
-import { parseForESLint, findNodesByType, NodeTypes } from 'svg-eslint-parser'
+import { findNodesByType, NodeTypes, parseForESLint } from 'svg-eslint-parser'
 
 const { ast } = parseForESLint(svgSource)
 const circles = findNodesByType(ast.document, NodeTypes.Element).filter(
@@ -312,6 +315,7 @@ Implement complex traversals with enter/leave hooks:
 import { traverseAST } from 'svg-eslint-parser'
 
 let depth = 0
+
 traverseAST(ast.document, {
   enter(node) {
     console.log('  '.repeat(depth) + node.type)
@@ -356,16 +360,18 @@ Analyze your AST structure:
 
 ```typescript
 import {
+  cloneNodeWithParent,
   countNodes,
   getNodeDepth,
-  cloneNodeWithParent,
 } from 'svg-eslint-parser'
 
 const totalNodes = countNodes(ast.document)
+
 console.log(`Total nodes: ${totalNodes}`)
 
 const astWithParents = cloneNodeWithParent(ast.document)
 const depth = getNodeDepth(astWithParents.children[0]!)
+
 console.log(`Node depth: ${depth}`)
 ```
 
@@ -399,7 +405,7 @@ export default defineSVGRule({
 ### Analyzing SVG Structure
 
 ```typescript
-import { parseForESLint, findNodesByType, NodeTypes } from 'svg-eslint-parser'
+import { findNodesByType, NodeTypes, parseForESLint } from 'svg-eslint-parser'
 
 const { ast } = parseForESLint(svgSource)
 const document = ast.document
@@ -413,13 +419,14 @@ console.log(`Comments: ${comments.length}`)
 
 // Find all unique tag names
 const tagNames = new Set(tags.map(tag => tag.name))
+
 console.log('Element names:', Array.from(tagNames))
 ```
 
 ### Transforming SVG
 
 ```typescript
-import { parseForESLint, traverseAST, NodeTypes } from 'svg-eslint-parser'
+import { NodeTypes, parseForESLint, traverseAST } from 'svg-eslint-parser'
 
 const { ast } = parseForESLint(svgSource)
 

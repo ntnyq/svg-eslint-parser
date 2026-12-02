@@ -25,6 +25,7 @@ const dispatchToken = createTokenDispatcher(
           ...createNodeFrom(token),
           type: TokenTypes.OpenTagStart,
         }
+
         return reprocess(
           state,
           createContext(
@@ -52,6 +53,7 @@ const dispatchToken = createTokenDispatcher(
       tokenType: TokenTypes.OpenTagEnd,
       handler(token, state) {
         const tagName = state.currentContext.node.name
+
         state.currentContext.node.openEnd = {
           ...createNodeFrom(token),
           type: TokenTypes.OpenTagEnd,
@@ -60,10 +62,12 @@ const dispatchToken = createTokenDispatcher(
 
         if (tagName && state.currentContext.node.openEnd.value === '/>') {
           state.currentContext.node.selfClosing = true
+
           return consume(state, getParentContext(state))
         }
 
         state.currentContext.node.selfClosing = false
+
         return consume(
           state,
           createContext(
@@ -82,6 +86,7 @@ const dispatchToken = createTokenDispatcher(
           type: TokenTypes.CloseTag,
         }
         updateNodeEnd(state.currentContext.node, token)
+
         return consume(state, getParentContext(state))
       },
     },

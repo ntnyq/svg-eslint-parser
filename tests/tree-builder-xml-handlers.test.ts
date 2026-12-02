@@ -35,6 +35,7 @@ function createXMLState(
     ...createLocations(),
   }
   let context: ConstructTreeContext = root.currentContext
+
   for (const type of [
     ConstructTreeContextTypes.XMLDeclaration,
     ConstructTreeContextTypes.XMLDeclarationAttributes,
@@ -42,10 +43,12 @@ function createXMLState(
     ConstructTreeContextTypes.XMLDeclarationAttributeValue,
   ] as const) {
     context = createContext(type, node, context)
+
     if (type === kind) {
       break
     }
   }
+
   return {
     node,
     state: { ...root, currentContext: context },
@@ -61,6 +64,7 @@ describe('constructor xml handlers', () => {
       createToken(TokenTypes.XMLDeclarationOpen, '<?xml'),
       state,
     )
+
     expect(result.currentContext.type).toBe(
       ConstructTreeContextTypes.XMLDeclarationAttributes,
     )
@@ -70,6 +74,7 @@ describe('constructor xml handlers', () => {
 
   it('consumes unexpected tokens through the explicit fallback', () => {
     const { state } = createXMLState(ConstructTreeContextTypes.XMLDeclaration)
+
     expect(
       constructXMLDeclaration(createToken(TokenTypes.Text), state)
         .caretPosition,
@@ -84,6 +89,7 @@ describe('constructor xml handlers', () => {
       createToken(TokenTypes.XMLDeclarationAttributeKey, 'version'),
       state,
     )
+
     expect(node.attributes).toHaveLength(1)
     expect(result.currentContext.type).toBe(
       ConstructTreeContextTypes.XMLDeclarationAttribute,
@@ -99,6 +105,7 @@ describe('constructor xml handlers', () => {
       createToken(TokenTypes.XMLDeclarationClose, '?>'),
       state,
     )
+
     expect(result.currentContext.type).toBe(
       ConstructTreeContextTypes.TagContent,
     )
@@ -123,6 +130,7 @@ describe('constructor xml handlers', () => {
       createToken(TokenTypes.XMLDeclarationAttributeAssignment, '='),
       keyed,
     )
+
     expect(attribute.key?.value).toBe('version')
     expect(result.currentContext.type).toBe(
       ConstructTreeContextTypes.XMLDeclarationAttributeValue,
@@ -138,6 +146,7 @@ describe('constructor xml handlers', () => {
       createToken(TokenTypes.XMLDeclarationClose, '?>'),
       state,
     )
+
     expect(result.currentContext.type).toBe(
       ConstructTreeContextTypes.XMLDeclarationAttributes,
     )
@@ -165,6 +174,7 @@ describe('constructor xml handlers', () => {
       createToken(TokenTypes.XMLDeclarationAttributeValueWrapperEnd, '"'),
       valued,
     )
+
     expect(attribute.value?.value).toBe('1.0')
     expect(attribute.quoteChar).toBe('"')
     expect(result.currentContext.type).toBe(
@@ -191,6 +201,7 @@ describe('constructor xml handlers', () => {
       createToken(TokenTypes.XMLDeclarationAttributeValue, 'next'),
       state,
     )
+
     expect(result.currentContext.type).toBe(
       ConstructTreeContextTypes.XMLDeclarationAttribute,
     )

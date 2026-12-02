@@ -62,6 +62,7 @@ function validateAttribute(
       attribute,
       'The parser kept the incomplete attribute in the AST.',
     )
+
     return
   }
 
@@ -95,6 +96,7 @@ function validateAttribute(
       attribute,
       'The parser kept the valueless attribute in the AST.',
     )
+
     return
   }
 
@@ -167,6 +169,7 @@ function validateProcessingInstruction(
       instruction,
       'The parser kept the processing instruction in the AST.',
     )
+
     return
   }
 
@@ -194,6 +197,7 @@ function validateXMLDeclarationAttribute(
       attribute,
       'The parser kept the incomplete declaration attribute in the AST.',
     )
+
     return
   }
 
@@ -217,6 +221,7 @@ function validateXMLDeclarationAttribute(
       attribute,
       'The parser kept the unknown declaration attribute in the AST.',
     )
+
     return
   }
 
@@ -370,6 +375,7 @@ function validateDoctype(
       doctype,
       'The parser kept the incomplete doctype in the AST.',
     )
+
     return
   }
 
@@ -474,9 +480,11 @@ function validateTree(document: DocumentNode, errors: ParseDiagnostic[]) {
         break
       case NodeTypes.Element:
         validateElement(node, errors)
+
         for (const child of node.children) {
           stack.push(child)
         }
+
         break
       case NodeTypes.Text:
         if (node.value.includes('<') || node.value.includes(']]>')) {
@@ -488,6 +496,7 @@ function validateTree(document: DocumentNode, errors: ParseDiagnostic[]) {
             'The parser kept the original text in the AST.',
           )
         }
+
         break
       case NodeTypes.ProcessingInstruction:
         validateProcessingInstruction(node, errors)
@@ -513,6 +522,7 @@ function validateTokenSyntax(tokens: AnyToken[], errors: ParseDiagnostic[]) {
     }
 
     const previous = tokens[index - 1]
+
     if (token.type === TokenTypes.DoctypeOpen && token.value !== '<!DOCTYPE') {
       addError(
         errors,
@@ -522,6 +532,7 @@ function validateTokenSyntax(tokens: AnyToken[], errors: ParseDiagnostic[]) {
         'The parser kept the malformed doctype opening token.',
       )
     }
+
     if (
       previous &&
       previous.range[1] === token.range[0] &&

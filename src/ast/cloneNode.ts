@@ -20,21 +20,26 @@ export function cloneNode<T extends AnyNode>(node: T): T {
 
   while (stack.length > 0) {
     const frame = stack.pop()
+
     if (!frame) {
       continue
     }
 
     const properties: [string, unknown][] = Object.entries(frame.source)
+
     for (const [key, value] of properties) {
       if (key === 'parentRef' || key === 'parent') {
         continue
       }
+
       let copy: unknown = value
 
       if (value && typeof value === 'object') {
         copy = copies.get(value)
+
         if (!copy) {
           const target: object = Array.isArray(value) ? [] : {}
+
           copies.set(value, target)
           stack.push({ source: value, target })
           copy = target
@@ -64,8 +69,10 @@ export function cloneNodeWithParent<T extends AnyNode>(
   parent?: AnyNode,
 ): T {
   const cloned = cloneNode(node)
+
   walkAST(cloned, (current, ancestor) => {
     const parentNode = ancestor ?? parent
+
     if (parentNode) {
       Reflect.set(current, 'parentRef', parentNode)
     }

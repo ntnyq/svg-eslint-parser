@@ -33,6 +33,7 @@ describe('tokenizer progress', () => {
         state.sourceCode.next()
       }
     }
+
     expect(() => tokenizeChars(createState(), { Data: { parse } })).toThrow(
       'consume exactly one character',
     )
@@ -57,6 +58,7 @@ describe('tokenizer progress', () => {
 
   it('allows context changes and resets cycle tracking after consuming a character', () => {
     const state = createState()
+
     tokenizeChars(state, {
       Data: {
         parse(_chars, current) {

@@ -39,25 +39,31 @@ export function createTokenDispatcher<Kind extends ConstructTreeContextTypes>(
         `Expected construction context ${contextType}, received ${state.currentContext.type}.`,
       )
     }
+
     // Context frames bind their discriminant to their node; the check above
     // restores that correlation at the generic dispatch boundary.
     const contextualState = state as ConstructTreeState<Kind>
+
     for (const config of tokenHandlers) {
       const matchesTokenType =
         typeof config.tokenType === 'string'
           ? config.tokenType === token.type
           : config.tokenType.has(token.type)
+
       if (matchesTokenType) {
         return config.handler(token, contextualState)
       }
     }
+
     if (fallbackHandler) {
       return fallbackHandler(token, contextualState)
     }
+
     throw new Error(
       `Unhandled token ${token.type} in construction context ${contextType}.`,
     )
   }
+
   return Object.assign(dispatchToken, { contextType })
 }
 
@@ -80,6 +86,7 @@ export function createUpdateAndConsumeHandler<
 ): TokenHandler<Kind> {
   return (token, state) => {
     updateNode(token, state)
+
     return consume(state)
   }
 }

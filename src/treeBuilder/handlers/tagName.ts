@@ -11,6 +11,7 @@ const dispatchToken = createTokenDispatcher(
       tokenType: TokenTypes.OpenTagStart,
       handler(token, state) {
         state.currentContext.node.name = parseOpenTagName(token.value)
+
         return consume(state, getParentContext(state))
       },
     },

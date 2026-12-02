@@ -31,6 +31,7 @@ describe('AST viewer property visibility', () => {
 
   it('hides tokens without hiding the AST, comments, or source positions', () => {
     const fields = visibleFields(false)
+
     expect(fields).not.toContain('tokens')
     expect(fields).toEqual(
       visibleFields(true).filter(field => field !== 'tokens'),

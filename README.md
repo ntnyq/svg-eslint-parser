@@ -46,10 +46,12 @@ import { parse, parseForESLint } from 'svg-eslint-parser'
 
 // For direct use
 const document = parse('<svg><circle cx="50" cy="50" r="40" /></svg>')
+
 console.log(document.type) // 'Document'
 
 // For ESLint integration
 const result = parseForESLint('<svg><circle cx="50" cy="50" r="40" /></svg>')
+
 console.log(result.ast.type) // 'Program'
 ```
 
@@ -82,9 +84,9 @@ export default [
 
 ```typescript
 import {
-  parseForESLint,
   findNodesByType,
   NodeTypes,
+  parseForESLint,
   traverseAST,
 } from 'svg-eslint-parser'
 
@@ -94,14 +96,18 @@ const document = ast.document
 
 // Find all element nodes
 const elements = findNodesByType(document, NodeTypes.Element)
+
 console.log(`Found ${elements.length} elements`)
 
 // Traverse with visitor pattern
 traverseAST(document, {
   enter(node, parent) {
     console.log('Visiting:', node.type)
+
     // Return false to skip children
-    if (node.type === 'Comment') return false
+    if (node.type === 'Comment') {
+      return false
+    }
   },
   leave(node, parent) {
     console.log('Leaving:', node.type)
@@ -216,7 +222,7 @@ Feel free to open an issue if you have any suggestions or find any bugs.
 ## Example: Finding All Circles
 
 ```typescript
-import { parseForESLint, findNodesByType, NodeTypes } from 'svg-eslint-parser'
+import { findNodesByType, NodeTypes, parseForESLint } from 'svg-eslint-parser'
 
 const svgCode = `
 <svg width="200" height="200">

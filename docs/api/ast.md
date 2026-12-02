@@ -318,7 +318,7 @@ Tuple of start and end-exclusive offsets in the source string (0-based UTF-16
 code units, matching JavaScript string indexing).
 
 ```typescript
-range: [number, number]
+;[number, number]
 ```
 
 ### loc

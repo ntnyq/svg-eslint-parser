@@ -30,11 +30,13 @@ describe('public diagnostic types', () => {
     expect(diagnostic).not.toBeInstanceOf(ParseError)
 
     let thrown: unknown
+
     try {
       parseForESLint('<svg')
     } catch (error) {
       thrown = error
     }
+
     expect.assert(thrown instanceof ParseError)
     expectTypeOf(thrown).toEqualTypeOf<ParseError>()
     expect(thrown.cause).toEqual(diagnostic)

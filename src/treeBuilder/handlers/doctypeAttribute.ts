@@ -26,14 +26,18 @@ const dispatchToken = createTokenDispatcher(
       tokenType: TokenTypes.DoctypeAttributeWrapperStart,
       handler(token, state) {
         const attribute = getLastAttribute(state)
+
         if (attribute.value !== undefined) {
           return reprocess(state, getParentContext(state))
         }
+
         if (token.value !== '"' && token.value !== "'") {
           throw new Error('Expected an attribute quote token.')
         }
+
         attribute.quoteChar = token.value
         attribute.range = cloneRange(token.range)
+
         return consume(state)
       },
     },
@@ -41,7 +45,9 @@ const dispatchToken = createTokenDispatcher(
       tokenType: TokenTypes.DoctypeAttributeWrapperEnd,
       handler(token, state) {
         const attribute = getLastAttribute(state)
+
         updateNodeEnd(attribute, token)
+
         return consume(state, getParentContext(state))
       },
     },
@@ -49,16 +55,20 @@ const dispatchToken = createTokenDispatcher(
       tokenType: TokenTypes.DoctypeAttributeValue,
       handler(token, state) {
         const attribute = getLastAttribute(state)
+
         if (attribute.value !== undefined) {
           return reprocess(state, getParentContext(state))
         }
+
         attribute.value = {
           ...createNodeFrom(token),
           type: NodeTypes.DoctypeAttributeValue,
         }
+
         if (!attribute.quoteChar) {
           attribute.range = cloneRange(token.range)
         }
+
         return consume(state)
       },
     },

@@ -20,14 +20,17 @@ const dispatchToken = createTokenDispatcher(
       tokenType: TokenTypes.XMLDeclarationAttributeValue,
       handler(token, state) {
         const attribute = getLastAttribute(state)
+
         if (attribute.value !== undefined) {
           return reprocess(state, getParentContext(state))
         }
+
         attribute.value = {
           ...createNodeFrom(token),
           type: NodeTypes.XMLDeclarationAttributeValue,
         }
         updateNodeEnd(attribute, token)
+
         return consume(state)
       },
     },
@@ -35,14 +38,18 @@ const dispatchToken = createTokenDispatcher(
       tokenType: TokenTypes.XMLDeclarationAttributeValueWrapperStart,
       handler(token, state) {
         const attribute = getLastAttribute(state)
+
         if (attribute.value !== undefined) {
           return reprocess(state, getParentContext(state))
         }
+
         if (token.value !== '"' && token.value !== "'") {
           throw new Error('Expected an attribute quote token.')
         }
+
         attribute.quoteChar = token.value
         updateNodeEnd(attribute, token)
+
         return consume(state)
       },
     },
@@ -50,7 +57,9 @@ const dispatchToken = createTokenDispatcher(
       tokenType: TokenTypes.XMLDeclarationAttributeValueWrapperEnd,
       handler(token, state) {
         const attribute = getLastAttribute(state)
+
         updateNodeEnd(attribute, token)
+
         return consume(state, getParentContext(state))
       },
     },

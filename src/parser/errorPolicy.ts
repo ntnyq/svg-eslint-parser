@@ -10,6 +10,7 @@ export function throwIfParseError(
   options: Pick<Options, 'errorRecovery'>,
 ) {
   const [error] = errors
+
   if (options.errorRecovery || !error) {
     return
   }

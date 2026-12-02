@@ -57,6 +57,7 @@ const requireCircleRadius = defineSVGRule<[], 'missingRadius'>({
         if (parent.type === NodeTypes.Element) {
           observations.parentName = parent.name
         }
+
         observations.sourceText = context.sourceCode.getText(node)
         observations.tokenCount = context.sourceCode.getTokens(node).length
 
@@ -115,6 +116,7 @@ describe('ESLint integration', () => {
       },
       'diagnostics.svg',
     )
+
     expect(messages).toEqual([])
     expect(errors.map(error => [error.type, error.range[0]])).toEqual([
       ['UnclosedTag', 0],
@@ -130,6 +132,7 @@ describe('ESLint integration', () => {
       config,
       'broken.svg',
     )
+
     expect(messages).toEqual([
       expect.objectContaining({
         fatal: true,
@@ -160,6 +163,7 @@ describe('ESLint integration', () => {
               expect(context.sourceCode.getLocFromIndex(node.range[1])).toEqual(
                 node.loc.end,
               )
+
               if (node.name === 'g') {
                 elementTexts.push(context.sourceCode.getText(node))
                 tokenValues.push(
@@ -204,6 +208,7 @@ describe('ESLint integration', () => {
           },
           XMLDeclarationAttribute(node) {
             const text = context.sourceCode.getText(node)
+
             attributeTexts.push(text)
             expect(context.sourceCode.getLocFromIndex(node.range[0])).toEqual(
               node.loc.start,
@@ -211,6 +216,7 @@ describe('ESLint integration', () => {
             expect(context.sourceCode.getLocFromIndex(node.range[1])).toEqual(
               node.loc.end,
             )
+
             if (text === 'encoding="UTF-8"') {
               context.report({
                 node,

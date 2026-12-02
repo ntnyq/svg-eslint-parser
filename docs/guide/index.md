@@ -60,10 +60,12 @@ import { parse, parseForESLint } from 'svg-eslint-parser'
 
 // Simple parsing - returns Document node
 const document = parse('<svg><circle /></svg>')
+
 console.log(document.type) // 'Document'
 
 // ESLint-compatible parsing - returns Program with metadata
 const result = parseForESLint('<svg><circle /></svg>')
+
 console.log(result.ast.type) // 'Program'
 console.log(result.ast.document.type) // 'Document'
 ```
@@ -72,9 +74,9 @@ console.log(result.ast.document.type) // 'Document'
 
 ```typescript
 import {
-  parseForESLint,
   findNodesByType,
   NodeTypes,
+  parseForESLint,
   traverseAST,
 } from 'svg-eslint-parser'
 
@@ -84,6 +86,7 @@ const document = ast.document
 
 // Find all tag nodes
 const tags = findNodesByType(document, NodeTypes.Element)
+
 console.log(`Found ${tags.length} tags`)
 
 // Traverse the AST

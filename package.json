@@ -2,7 +2,7 @@
   "name": "svg-eslint-parser",
   "type": "module",
   "version": "0.5.1",
-  "packageManager": "pnpm@12.18.0",
+  "packageManager": "pnpm@12.25.1",
   "description": "An SVG parser that produces output compatible with ESLint.",
   "keywords": [
     "eslint-parser",
@@ -15,7 +15,10 @@
     "email": "ntnyq13@gmail.com"
   },
   "homepage": "https://github.com/ntnyq/svg-eslint-parser#readme",
-  "repository": "ntnyq/svg-eslint-parser",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ntnyq/svg-eslint-parser.git"
+  },
   "bugs": {
     "url": "https://github.com/ntnyq/svg-eslint-parser/issues"
   },
@@ -53,25 +56,24 @@
     "test": "vitest",
     "test:coverage": "vitest run --coverage",
     "typecheck": "run-s typecheck:ts docs:typecheck",
-    "typecheck:ts": "tsgo --noEmit"
+    "typecheck:ts": "tsc --noEmit"
   },
   "peerDependencies": {
     "eslint": ">=9.0.0"
   },
   "devDependencies": {
-    "@ntnyq/eslint-config": "^7.0.0-beta.29",
-    "@types/node": "^26.6.6",
-    "@typescript/native-preview": "^7.0.0-dev.20260707.2",
-    "@vitest/coverage-v8": "^5.1.0",
+    "@ntnyq/eslint-config": "^7.0.0-beta.32",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
     "bumpp": "^12.3.0",
-    "eslint": "^10.14.0",
+    "eslint": "^10.16.0",
     "husky": "^9.1.7",
     "nano-staged": "^1.0.2",
-    "npm-run-all2": "^9.0.4",
-    "oxfmt": "^0.77.0",
+    "npm-run-all2": "^9.1.0",
+    "oxfmt": "^0.81.0",
     "tsdown": "^0.23.7",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": "^22.13.0 || >=24"

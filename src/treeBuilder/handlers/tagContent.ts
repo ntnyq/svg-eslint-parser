@@ -60,7 +60,9 @@ const dispatchToken = createTokenDispatcher(
           range: cloneRange(token.range),
           loc: cloneLocation(token.loc),
         }
+
         state.currentContext.node.children.push(instructionNode)
+
         return consume(state)
       },
     },
@@ -74,7 +76,9 @@ const dispatchToken = createTokenDispatcher(
           range: cloneRange(token.range),
           loc: cloneLocation(token.loc),
         }
+
         state.currentContext.node.children.push(cdataNode)
+
         return reprocess(
           state,
           createContext(
@@ -91,6 +95,7 @@ const dispatchToken = createTokenDispatcher(
         if (state.currentContext.node.type !== NodeTypes.Document) {
           return consume(state)
         }
+
         initChildrenIfNone(state.currentContext.node)
         const declarationNode: ContextualXMLDeclarationNode = {
           type: NodeTypes.XMLDeclaration,
@@ -98,7 +103,9 @@ const dispatchToken = createTokenDispatcher(
           loc: cloneLocation(token.loc),
           attributes: [],
         }
+
         state.currentContext.node.children.push(declarationNode)
+
         return reprocess(
           state,
           createContext(
@@ -122,7 +129,9 @@ const dispatchToken = createTokenDispatcher(
           attributes: [],
           children: [],
         }
+
         state.currentContext.node.children.push(elementNode)
+
         return reprocess(
           state,
           createContext(
@@ -139,6 +148,7 @@ const dispatchToken = createTokenDispatcher(
         if (state.currentContext.node.type !== NodeTypes.Document) {
           return consume(state)
         }
+
         initChildrenIfNone(state.currentContext.node)
         const doctypeNode: ContextualDoctypeNode = {
           type: NodeTypes.Doctype,
@@ -146,7 +156,9 @@ const dispatchToken = createTokenDispatcher(
           loc: cloneLocation(token.loc),
           attributes: [],
         }
+
         state.currentContext.node.children.push(doctypeNode)
+
         return reprocess(
           state,
           createContext(
@@ -165,7 +177,9 @@ const dispatchToken = createTokenDispatcher(
           ...createNodeFrom(token),
           type: NodeTypes.Text,
         }
+
         state.currentContext.node.children.push(textNode)
+
         return consume(state)
       },
     },
@@ -174,9 +188,11 @@ const dispatchToken = createTokenDispatcher(
       handler(token, state) {
         const node = state.currentContext.node
         const closeTagName = parseCloseTagName(token.value)
+
         if (node.type === NodeTypes.Element && closeTagName === node.name) {
           return reprocess(state, getParentContext(state))
         }
+
         state.errorHandler.addError({
           type: ParseErrorType.MismatchedTag,
           message: `Expected closing tag for "${node.type === NodeTypes.Element ? (node.name ?? 'unknown') : 'unknown'}" but found "${closeTagName}".`,
@@ -187,6 +203,7 @@ const dispatchToken = createTokenDispatcher(
         // Each Tag frame owns one open element. Context frames restore both
         // the ancestor element and its parsing context in a single transition.
         let ancestor = state.currentContext.parentRef?.parentRef
+
         while (ancestor) {
           if (
             ancestor.type === ConstructTreeContextTypes.Tag &&
@@ -194,16 +211,21 @@ const dispatchToken = createTokenDispatcher(
           ) {
             let unclosed: ConstructTreeContext | undefined =
               state.currentContext
+
             while (unclosed && unclosed !== ancestor) {
               if (unclosed.type === ConstructTreeContextTypes.Tag) {
                 addUnclosedTagError(state, unclosed.node, token)
               }
+
               unclosed = unclosed.parentRef
             }
+
             return reprocess(state, ancestor)
           }
+
           ancestor = ancestor.parentRef
         }
+
         return consume(state)
       },
     },
@@ -218,7 +240,9 @@ const dispatchToken = createTokenDispatcher(
           range: cloneRange(token.range),
           loc: cloneLocation(token.loc),
         }
+
         state.currentContext.node.children.push(commentNode)
+
         return reprocess(
           state,
           createContext(

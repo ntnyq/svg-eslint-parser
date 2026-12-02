@@ -19,10 +19,12 @@ export function getLastAttribute<Kind extends AttributeContext>(
 ): ConstructTreeNodeMap[Kind]['attributes'][number] {
   const attributes = state.currentContext.node.attributes
   const attribute = attributes.at(-1)
+
   if (!attribute) {
     throw new Error(
       `No active attribute in construction context ${state.currentContext.type}.`,
     )
   }
+
   return attribute
 }

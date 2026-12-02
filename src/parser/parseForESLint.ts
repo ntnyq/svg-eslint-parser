@@ -19,6 +19,7 @@ export function parseForESLint(
   options: Options = {},
 ): ParseForESLintResult {
   const { ast, errors, tokens, warnings } = parseSource(source)
+
   throwIfParseError(errors, options)
 
   const programNode: Program = {

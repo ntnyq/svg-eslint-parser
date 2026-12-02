@@ -80,8 +80,11 @@ import { traverseAST } from 'svg-eslint-parser'
 traverseAST(ast.document, {
   enter(node, parent) {
     console.log('Entering:', node.type)
+
     // Return false to skip children
-    if (node.type === 'Comment') return false
+    if (node.type === 'Comment') {
+      return false
+    }
   },
   leave(node, parent) {
     console.log('Leaving:', node.type)
@@ -109,6 +112,7 @@ function walkAST(
 import { walkAST } from 'svg-eslint-parser'
 
 const nodeTypes = new Set<string>()
+
 walkAST(ast.document, node => {
   nodeTypes.add(node.type)
 })
@@ -133,6 +137,7 @@ function validateNode(node: AnyNode): boolean
 import { validateNode } from 'svg-eslint-parser'
 
 const isValid = validateNode(node)
+
 if (!isValid) {
   console.error('Invalid node structure')
 }
@@ -153,6 +158,7 @@ function isNodeType<T extends NodeTypes>(node: AnyNode, type: T): boolean
 import { isNodeType, NodeTypes } from 'svg-eslint-parser'
 
 const isElement = isNodeType(node, NodeTypes.Element)
+
 console.log(isElement)
 
 // Compare the discriminant directly when TypeScript narrowing is needed.
@@ -178,7 +184,11 @@ function cloneNode<T extends AnyNode>(node: T): T
 import { cloneNode } from 'svg-eslint-parser'
 
 const original = findFirstNodeByType(ast.document, NodeTypes.Element)
-if (!original) throw new Error('Expected an SVG root element')
+
+if (!original) {
+  throw new Error('Expected an SVG root element')
+}
+
 const cloned = cloneNode(original)
 // cloned is a deep copy without parent references
 ```
@@ -256,8 +266,12 @@ import { cloneNode, mapNodes, NodeTypes } from 'svg-eslint-parser'
 
 const renamed = mapNodes(cloneNode(ast.document), node => {
   if (node.type === NodeTypes.Element && node.name === 'circle') {
-    return { ...node, name: 'ellipse' }
+    return {
+      ...node,
+      name: 'ellipse',
+    }
   }
+
   return node
 })
 ```
@@ -278,6 +292,7 @@ function countNodes(node: AnyNode): number
 import { countNodes } from 'svg-eslint-parser'
 
 const total = countNodes(ast.document)
+
 console.log(`AST contains ${total} nodes`)
 ```
 
@@ -294,7 +309,7 @@ function getNodeDepth(node: AnyNode): number
 **Example:**
 
 ```typescript
-import { getNodeDepth, cloneNodeWithParent } from 'svg-eslint-parser'
+import { cloneNodeWithParent, getNodeDepth } from 'svg-eslint-parser'
 
 const astWithParents = cloneNodeWithParent(ast.document)
 const depth = getNodeDepth(astWithParents.children[0]!)
@@ -314,7 +329,7 @@ function getParentChain(node: AnyNode): AnyNode[]
 **Example:**
 
 ```typescript
-import { getParentChain, cloneNodeWithParent } from 'svg-eslint-parser'
+import { cloneNodeWithParent, getParentChain } from 'svg-eslint-parser'
 
 const astWithParents = cloneNodeWithParent(ast.document)
 const ancestors = getParentChain(astWithParents.children[0]!)
@@ -326,7 +341,7 @@ const ancestors = getParentChain(astWithParents.children[0]!)
 ### Finding All Elements with a Specific Attribute
 
 ```typescript
-import { parseForESLint, findNodesByType, NodeTypes } from 'svg-eslint-parser'
+import { findNodesByType, NodeTypes, parseForESLint } from 'svg-eslint-parser'
 
 const { ast } = parseForESLint(svgSource)
 const document = ast.document
@@ -340,7 +355,7 @@ const tagsWithId = findNodesByType(document, NodeTypes.Element).filter(tag =>
 ### Collecting All Text Content
 
 ```typescript
-import { parseForESLint, findNodesByType, NodeTypes } from 'svg-eslint-parser'
+import { findNodesByType, NodeTypes, parseForESLint } from 'svg-eslint-parser'
 
 const { ast } = parseForESLint(svgSource)
 const document = ast.document
@@ -357,6 +372,7 @@ import { parseForESLint, traverseAST, validateNode } from 'svg-eslint-parser'
 const { ast } = parseForESLint(svgSource)
 
 let hasErrors = false
+
 traverseAST(ast.document, {
   enter(node) {
     if (!validateNode(node)) {
@@ -370,14 +386,16 @@ traverseAST(ast.document, {
 ### Building a Node Index
 
 ```typescript
-import { parseForESLint, walkAST, NodeTypes } from 'svg-eslint-parser'
+import { NodeTypes, parseForESLint, walkAST } from 'svg-eslint-parser'
 import type { AnyNode } from 'svg-eslint-parser'
 
 const { ast } = parseForESLint(svgSource)
 
 const index = new Map<string, AnyNode[]>()
+
 walkAST(ast.document, node => {
   const nodes = index.get(node.type) || []
+
   nodes.push(node)
   index.set(node.type, nodes)
 })
@@ -389,7 +407,7 @@ const allTags = index.get(NodeTypes.Element) || []
 ### Transforming the AST
 
 ```typescript
-import { parseForESLint, traverseAST, NodeTypes } from 'svg-eslint-parser'
+import { NodeTypes, parseForESLint, traverseAST } from 'svg-eslint-parser'
 
 const { ast } = parseForESLint(svgSource)
 
