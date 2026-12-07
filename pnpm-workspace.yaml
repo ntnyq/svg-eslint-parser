@@ -2,9 +2,9 @@ packages:
   - docs
 
 overrides:
-  cross-spawn@7: ^7.1.0
+  cross-spawn@7: ^7.1.2
   esbuild: ^0.28.2
-  micromark-extension-math>katex: ^0.18.2
+  micromark-extension-math>katex: ^0.19.1
 
 allowBuilds:
   esbuild: true
