@@ -14,7 +14,7 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.3",
     "@iconify-json/carbon": "^1.2.30",
-    "@iconify-json/lucide": "^1.2.165",
+    "@iconify-json/lucide": "^1.2.166",
     "@lezer/highlight": "^1.2.5",
     "@ntnyq/utils": "^0.27.1",
     "@shikijs/transformers": "^4.6.1",
